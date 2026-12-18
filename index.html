@@ -115,8 +115,20 @@ button{cursor:pointer;border:0;background:none}
 .tas{text-align:center;padding:16px 0}
 .ar.xl{text-align:center;font-size:44px;line-height:1.6;margin-top:10px}
 .cnt{font-size:84px;font-weight:800;line-height:1;margin:10px 0 18px;color:var(--or);font-variant-numeric:tabular-nums}
+.tapwrap{position:relative;width:min(62vw,230px);aspect-ratio:1;margin:8px auto 0}
+.ring{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);transform:rotate(-90deg);transition:filter .3s}
+.ring circle{fill:none;stroke-width:3.6}.ring .bg{stroke:rgba(255,255,255,.1)}
+.ring .fg{stroke:var(--or);stroke-linecap:round;transition:stroke-dashoffset .4s cubic-bezier(.22,.9,.3,1)}
+.ring.glow{filter:drop-shadow(0 0 8px var(--or))}
+.tap{position:relative;overflow:hidden;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .14s cubic-bezier(.3,.7,.4,1.4),box-shadow .2s}
+.tap:active{transform:scale(.93);box-shadow:0 6px 18px rgba(243,146,43,.3),inset 0 -4px 12px rgba(0,0,0,.15)}
+.rip{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(.2);opacity:.7;animation:rip .55s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1.15);opacity:0}}
+.cnt{transition:color .3s}.cnt.pop{animation:pop .3s cubic-bezier(.2,.9,.3,1.5)}.cnt.gold{color:#ffe08a}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+.hap{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .tap{width:min(64vw,230px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd28c,var(--or) 45%,var(--or2));color:#2a1700;font-size:22px;font-weight:800;box-shadow:0 12px 40px rgba(243,146,43,.35),inset 0 -8px 20px rgba(0,0,0,.12)}
-.tap:active{transform:scale(.97)}
+
 .trow{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
 /* qibla */
 .qb{text-align:center}
@@ -532,13 +544,59 @@ V.fast = () => {
 let tb = store.get('tasbih', { i: 0, n: 0, target: 33, total: 0 });
 const DHIKR = [['سُبْحَانَ اللَّهِ', 'SubḥānAllāh', 'Glory be to Allah'], ['الْحَمْدُ لِلَّهِ', 'Al-ḥamdu lillāh', 'All praise is for Allah'], ['اللَّهُ أَكْبَرُ', 'Allāhu Akbar', 'Allah is the Greatest'],
   ['لَا إِلَٰهَ إِلَّا اللَّهُ', 'Lā ilāha illallāh', 'There is no god but Allah'], ['أَسْتَغْفِرُ اللَّهَ', 'Astaghfirullāh', 'I seek Allah\u2019s forgiveness'], ['اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', 'Allāhumma ṣalli \u2018alā Muḥammad', 'O Allah, send blessings on Muhammad']];
+const RING = 289.03; // 2πr, r = 46
+const ringOff = () => { const tg = tb.target || 100, n = tb.target ? tb.n % tg : tb.n % 100; return RING * (1 - n / tg); };
 V.tasbih = () => { const d = DHIKR[tb.i]; return head('Tasbih Counter', 'Tap the circle to count') + `
   <section class="chips">${DHIKR.map((x, i) => `<button class="chip${i === tb.i ? ' on' : ''}" data-dh="${i}">${esc(x[1])}</button>`).join('')}</section>
-  <section class="tas"><p class="k">Set ${Math.floor(tb.n / (tb.target || 1e9)) + 1} \u00b7 Target ${tb.target || '\u221E'}</p><p class="ar xl">${arHL(d[0])}</p><p class="muted">${esc(d[2])}</p>
+  <section class="tas"><p class="k" id="setno">Set ${tb.target ? Math.floor(tb.n / tb.target) + 1 : 1} \u00b7 Target ${tb.target || '\u221E'}</p><p class="ar xl">${arHL(d[0])}</p><p class="muted">${esc(d[2])}</p>
     <p class="muted">Total counted: <b id="ttl">${tb.total}</b></p>
     <p class="cnt" id="cnt">${String(tb.target ? tb.n % tb.target : tb.n).padStart(3, '0')}</p>
-    <button class="tap" id="tap" aria-label="Count">Tap</button>
-    <div class="trow"><button class="ib" id="treset" aria-label="Reset">${ic('reset')}</button>${[33, 99, 100, 0].map(v => `<button class="chip${tb.target === v ? ' on' : ''}" data-tg="${v}">${v || '\u221E'}</button>`).join('')}</div></section>`; };
+    <div class="tapwrap"><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="ringfg" cx="50" cy="50" r="46" stroke-dasharray="${RING}" stroke-dashoffset="${ringOff()}"/></svg>
+      <button class="tap" id="tap" aria-label="Count one">Tap</button></div>
+    <label class="hap" id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+    <div class="trow"><button class="ib" id="treset" aria-label="Reset">${ic('reset')}</button>${[33, 99, 100, 0].map(v => `<button class="chip${tb.target === v ? ' on' : ''}" data-tg="${v}">${v || '\u221E'}</button>`).join('')}</div>
+    <div class="trow"><button class="chip${tb.sound !== false ? ' on' : ''}" id="tsnd" aria-pressed="${tb.sound !== false}">Sound ${tb.sound !== false ? 'on' : 'off'}</button><button class="chip${tb.vib !== false ? ' on' : ''}" id="tvib" aria-pressed="${tb.vib !== false}">Vibrate ${tb.vib !== false ? 'on' : 'off'}</button></div>
+    <p class="meta">On iPhone, sound follows the ring/silent switch, and vibration works on iOS 18 and later.</p></section>`; };
+
+// feedback: soft synthesised click / chime (no audio files) and haptics
+let actx = null;
+function tick(done) {
+  if (tb.sound === false) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime, notes = done ? [[784, 0], [1047, .13], [1319, .26]] : [[1650, 0]];
+    for (const [f, d] of notes) {
+      const o = actx.createOscillator(), g = actx.createGain(), len = done ? .45 : .055;
+      o.type = done ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, t0 + d);
+      if (!done) o.frequency.exponentialRampToValueAtTime(900, t0 + d + len);
+      g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(done ? .22 : .16, t0 + d + .004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + len);
+      o.connect(g); g.connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + len + .02);
+    }
+  } catch (e) {}
+}
+function buzz(done) {
+  if (tb.vib === false) return;
+  try { if (navigator.vibrate && navigator.vibrate(done ? [70, 60, 70, 60, 120] : 18)) return; } catch (e) {}
+  const h = $('#hap'); if (h) { h.click(); if (done) setTimeout(() => h.click(), 120); } // iOS 18+ haptic switch
+}
+function countTap() {
+  tb.n++; tb.total++; store.set('tasbih', tb);
+  const done = tb.target && tb.n % tb.target === 0;
+  tick(done); buzz(done);
+  const c = $('#cnt'), ring = $('#ringfg'), btn = $('#tap');
+  $('#ttl').textContent = tb.total;
+  c.textContent = String(tb.target ? (done ? tb.target : tb.n % tb.target) : tb.n).padStart(3, '0');
+  c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+  const rip = document.createElement('span'); rip.className = 'rip'; btn.appendChild(rip); setTimeout(() => rip.remove(), 600);
+  if (done) {
+    ring.style.strokeDashoffset = 0; ring.parentNode.classList.add('glow'); c.classList.add('gold');
+    toast('Set complete \u2014 ' + tb.target + ' \u00d7 ' + DHIKR[tb.i][1]);
+    setTimeout(() => { if (!$('#ringfg')) return; ring.parentNode.classList.remove('glow'); c.classList.remove('gold'); c.textContent = '000'; ring.style.strokeDashoffset = RING;
+      $('#setno').textContent = `Set ${Math.floor(tb.n / tb.target) + 1} \u00b7 Target ${tb.target}`; }, 1100);
+  } else ring.style.strokeDashoffset = ringOff();
+}
 
 V.qibla = () => { const q = qibla(S.loc.lat, S.loc.lng), km = Math.round(distKm(S.loc.lat, S.loc.lng, 21.4225, 39.8262));
   return head('Qibla', S.loc.name) + `
@@ -632,8 +690,9 @@ document.addEventListener('click', e => {
   if (D.hadj) { S.hadj = Math.max(-2, Math.min(2, (S.hadj || 0) + +D.hadj)); save(); show('loc', false); return; }
   if (D.dh) { tb.i = +D.dh; tb.n = 0; store.set('tasbih', tb); show('tasbih', false); return; }
   if (D.tg) { tb.target = +D.tg; tb.n = 0; store.set('tasbih', tb); show('tasbih', false); return; }
-  if (t.id === 'tap') { tb.n++; tb.total++; store.set('tasbih', tb); $('#ttl').textContent = tb.total; const c = $('#cnt'); c.textContent = String(tb.target ? tb.n % tb.target : tb.n).padStart(3, '0');
-    if (tb.target && tb.n % tb.target === 0) { toast('Set complete \u2014 ' + tb.target + ' \u00d7 ' + DHIKR[tb.i][1]); show('tasbih', false); } return; }
+  if (t.id === 'tap') { countTap(); return; }
+  if (t.id === 'tsnd') { tb.sound = tb.sound === false; store.set('tasbih', tb); if (tb.sound) tick(false); show('tasbih', false); return; }
+  if (t.id === 'tvib') { tb.vib = tb.vib === false; store.set('tasbih', tb); if (tb.vib) buzz(false); show('tasbih', false); return; }
   if (t.id === 'cmp') { DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') { stopCompass(); startCompass(); t.remove(); } else toast('Compass permission was not given'); }).catch(() => toast('Compass not available')); return; }
   if (t.id === 'treset') { tb.n = 0; tb.total = 0; store.set('tasbih', tb); show('tasbih', false); return; }
   if (t.id === 'setll') { const la = parseFloat($('#lat').value), lo = parseFloat($('#lng').value);
