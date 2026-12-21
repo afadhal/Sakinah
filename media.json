@@ -1,3 +1,13 @@
 {
- "items": []
+ "items": [
+  {
+   "title": "Test video please ignore",
+   "file": "media/Test-video_please-ignore.mp4",
+   "name": "Test-video_please-ignore.mp4",
+   "type": "video",
+   "mime": "video/mp4",
+   "size": 40877,
+   "added": 1797863851
+  }
+ ]
 }
