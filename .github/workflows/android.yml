@@ -1,0 +1,51 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'index.html', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Prepare (offline copy + signing key)
+        env: { SIGNING_PASS: '${{ secrets.SIGNING_PASS }}' }
+        run: |
+          cp index.html android/app/src/main/assets/index.html
+          if [ -n "$SIGNING_PASS" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/keystore.enc -out android/app/release.jks -pass env:SIGNING_PASS
+          else
+            echo "SIGNING_PASS secret not set: building an unsigned APK only"
+          fi
+      - name: Build
+        id: build
+        working-directory: android
+        env: { SIGNING_PASS: '${{ secrets.SIGNING_PASS }}' }
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee ../build.log
+      - name: Publish APK and build status
+        if: always()
+        run: |
+          rm -f android/app/release.jks
+          mkdir -p downloads build-status
+          SIGNED=no
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk downloads/Sakinah.apk; SIGNED=yes
+          elif [ -f android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then SIGNED=unsigned; fi
+          tail -n 150 build.log > build-status/last-build.log 2>/dev/null || true
+          printf '{"status":"%s","signed":"%s","commit":"%s","time":"%s"}\n' "${{ steps.build.outcome }}" "$SIGNED" "$GITHUB_SHA" "$(date -u +%FT%TZ)" > build-status/status.json
+          git config user.name "sakinah-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads build-status
+          git commit -m "Android build ${{ steps.build.outcome }} (signed: $SIGNED) [skip ci]" || exit 0
+          git pull --rebase -q origin main && git push origin HEAD:main
