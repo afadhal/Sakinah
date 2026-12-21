@@ -1,6 +1,6 @@
 {
-  "version": "3.3",
+  "version": "3.4",
   "minWeb": "3.0",
   "native": { "latest": "3.2", "min": "3.0", "apk": "downloads/Sakinah.apk" },
-  "notes": "New shared videos show up on the home screen automatically"
+  "notes": "FadClaude now free for everyone: Quran search and Ask Claude (free)"
 }

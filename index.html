@@ -267,6 +267,8 @@ details.adv{margin-top:10px}details.adv>summary{cursor:pointer;color:var(--or);f
 .play1{margin-right:8px}
 .altr{font-style:italic;font-weight:600;margin:4px 0 12px!important}.alc .playb{margin-bottom:10px}
 .two .btn{gap:6px}
+.askc{background:linear-gradient(160deg,#ffc46b,#f39a2f);color:#2a1700;border-radius:18px;padding:16px;margin:12px 0}.askc b{font-size:17px}.askc p{margin:4px 0 12px;font-size:14px;font-weight:600}.askc .btn{background:#1d2a29;color:#fff;gap:8px;min-height:52px;font-size:16px}
+.qres h4{margin:14px 2px 6px;color:var(--mut);font-size:14px}.qres .ev{background:var(--card);border:1px solid var(--line)}
 .rem.newv{background:linear-gradient(135deg,#1f6b5c,#17504a);border-color:#2fae74}.rem.newv .ri{background:#2fae74;color:#fff}
 .tile{position:relative}.badge{position:absolute;top:8px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e5484d;color:#fff;font-style:normal;font-size:12.5px;font-weight:700;display:grid;place-items:center;animation:pop .4s}
 .newtag{display:inline-block;background:#e5484d;color:#fff;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:99px;vertical-align:2px}
@@ -735,7 +737,7 @@ V.setup = () => `
 V.dua = () => head('Du\u2019a Book', 'Tap a part, then a section') + document.getElementById('duabook').innerHTML;
 
 // ============================================================ v3 additions: adhkar, FadClaude search, adhan, reminders, updates
-const APP_VERSION = '3.3';
+const APP_VERSION = '3.4';
 const ADHKAR = JSON.parse(document.getElementById('adhkar-data').textContent);
 const vibOn = () => S.haptic !== false;
 const hap = ms => { if (vibOn()) try { navigator.vibrate && navigator.vibrate(ms || 8); } catch (e) {} };
@@ -845,13 +847,57 @@ function localSearch(q) {
 V.search = () => head('FadClaude', 'Search du\u2019as, or ask anything Islamic') + `
   <form id="sform" class="sform" autocomplete="off"><input id="sq" type="search" enterkeyhint="search" placeholder="e.g. du\u2019a for anxiety, Laylat al-Qadr, wudu" value="${esc(lastQ)}"><button class="btn" aria-label="Search">${ic('search', 20)}</button></form>
   <div class="chips">${['Du\u2019a for anxiety', 'Virtues of Friday', 'How to pray Witr', 'Is the 15th Sha\u2019ban fast authentic?', 'Du\u2019a for parents', 'Laylat al-Qadr'].map(x => `<button class="chip" data-ask="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-  <div id="sres">${aiThread.map(x => x.html).join('') || `<section class="card intro"><p><b>FadClaude</b> searches your du\u2019a book instantly and, when online, answers any Islamic question from the Qur\u2019an and authentic hadith, with references you can tap to check. Anything not authentic is tagged.</p>
-  ${aiReady() ? '' : `<p class="muted">To turn on answers, add an Anthropic API key in <button class="lnk" data-go="loc">Settings \u203a FadClaude</button>. Local search works without it.</p>`}</section>`}</div>`;
+  <div id="sres">${aiThread.map(x => x.html).join('') || `<section class="card intro"><p><b>FadClaude</b> finds du\u2019as, Qur\u2019an verses and answers to Islamic questions from the Qur\u2019an and authentic hadith, with references you can tap to check. Anything not authentic is tagged.</p>
+  ${aiReady() ? '' : `<p class="muted">Type a question: FadClaude shows matching du\u2019as and Qur\u2019an verses here, and one tap on <b>Ask Claude (free)</b> gets you a full answer with references. No sign-up inside Sakinah, no cost.</p>`}</section>`}</div>`;
+
+// ------------------------------------------------------------ free mode: Qur'an verse search + "Ask Claude (free)"
+const STOP = new Set('a an the of for to in on at by and or is are was be what which who how why when where does do did can i my me we our you your it its this that with from about please tell explain give show dua du\u2019a duas supplication islam islamic quran qur\u2019an hadith say said says'.split(' '));
+function quranQuery(q) { return q.toLowerCase().replace(/[^a-z\s']/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)).slice(0, 4).join(' '); }
+async function quranSearch(q) {
+  const kw = quranQuery(q); if (!kw) return [];
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch('https://api.quran.com/api/v4/search?size=4&language=en&q=' + encodeURIComponent(kw), { signal: ctl.signal });
+    if (!r.ok) return []; const j = await r.json();
+    return ((j.search && j.search.results) || []).map(v => ({ key: v.verse_key, ar: v.text, en: ((v.translations || [])[0] || {}).text || '', by: ((v.translations || [])[0] || {}).name || '' }));
+  } catch (e) { return []; } finally { clearTimeout(tm); }
+}
+const stripTags = s => String(s).replace(/<sup[^>]*>.*?<\/sup>/g, '').replace(/<[^>]+>/g, '');
+function quranHtml(list) {
+  if (!list.length) return '';
+  return `<section class="qres"><h4>From the Qur\u2019an</h4>${list.map(v => { const [s, ay] = v.key.split(':');
+    return `<div class="ev"><div class="evh"><a href="https://quran.com/${s}/${ay}" target="_blank" rel="noopener" data-native-url="https://quran.com/${s}/${ay}">Qur\u2019an ${esc(v.key)} \u2197</a>${gradeBadge("Qur'an")}</div><p class="ar">${esc(stripTags(v.ar))}</p><p class="en">${esc(stripTags(v.en))}</p>${v.by ? `<p class="src">Translation: ${esc(v.by)}</p>` : ''}</div>`; }).join('')}</section>`;
+}
+function claudePrompt(q) {
+  return `Please answer this Islamic question using only the Qur\u2019an and authentic Hadith.\n\n` +
+    `- Quote each source in Arabic with an English translation.\n- Give the exact reference: Surah and ayah number for the Qur\u2019an; collection and hadith number for hadith (e.g. Sahih al-Bukhari 6369).\n` +
+    `- State each hadith\u2019s grade (Sahih, Hasan, Da\u2018if or Mawdu\u2018) and who graded it.\n- Clearly mark anything weak, fabricated or without a reliable source as \u201cNOT AUTHENTIC\u201d and explain why.\n` +
+    `- If scholars differ, say so briefly and fairly. Keep it short and clear.\n\nQuestion: ${q}`;
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  try { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+}
+async function askFree(q) {
+  const p = claudePrompt(q), url = 'https://claude.ai/new?q=' + encodeURIComponent(p);
+  const copied = await copyText(p);
+  toast(copied ? 'Opening Claude\u2026 your question is also copied, in case you need to paste it' : 'Opening Claude\u2026');
+  if (NATIVE) { try { NATIVE.openUrl(url); return; } catch (e) {} }
+  const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+}
+const askCard = q => `<section class="askc"><div><b>Get a full answer from Claude, free</b><p>Opens Claude with your question and instructions to answer only from the Qur\u2019an and authentic Hadith, with references and grades. Sign in with a free Claude account.</p></div>
+  <button class="btn wide" data-askfree="${esc(q)}">${ic('spark', 18)} Ask Claude (free)</button></section>`;
+
 async function runSearch(q, forceAI) {
   q = q.trim(); if (!q) return; lastQ = q; const box = $('#sres'); hap(8);
   const local = localSearch(q);
   const localHtml = local.length ? `<section class="lres"><h4>From your du\u2019a book (${local.length})</h4>${local.map(r => `<div class="lr"><p class="lrt">${esc(r.it.pt)} \u203a ${esc(r.it.st)}</p>${r.it.html}</div>`).join('')}</section>` : `<p class="muted">Nothing in your du\u2019a book matches \u201c${esc(q)}\u201d.</p>`;
-  if (!aiReady()) { box.innerHTML = localHtml + `<section class="card"><p class="muted">FadClaude answers need an Anthropic API key: <button class="lnk" data-go="loc">add it in Settings</button>.</p></section>`; return; }
+  if (!aiReady()) {
+    if (!navigator.onLine) { box.innerHTML = `<section class="card"><p class="muted">You are offline. Here is what your du\u2019a book has; connect to the internet to search the Qur\u2019an or ask Claude.</p></section>` + localHtml; return; }
+    box.innerHTML = askCard(q) + `<div id="qbox"><div class="think"><span></span><span></span><span></span> Searching the Qur\u2019an\u2026</div></div>` + localHtml;
+    const verses = await quranSearch(q); const qb = $('#qbox'); if (qb && lastQ === q) qb.innerHTML = quranHtml(verses);
+    return;
+  }
   if (!navigator.onLine) { box.innerHTML = `<section class="card"><p class="muted">You are offline, so FadClaude can\u2019t answer now. Here is what your du\u2019a book has.</p></section>` + localHtml; return; }
   if (aiBusy) return; aiBusy = true;
   box.innerHTML = `<article class="ai"><p class="q">${esc(q)}</p><div class="think"><span></span><span></span><span></span> FadClaude is checking the Qur\u2019an and hadith\u2026</div></article>` + localHtml;
@@ -1106,10 +1152,11 @@ V.loc = () => {
     <p class="muted">Ramadan, Monday & Thursday, White Days, \u2018Arafah, \u2018Ashura and Shawwal. At Maghrib on fasting days, the du\u2019a for breaking the fast plays.</p>
     <div class="two">${playBtn('iftar', 'Iftar du\u2019a')}<button class="btn ghost" id="frtest">${ic('moon', 18)} Test</button></div>
     ${IOS ? `<a class="btn wide ghost" href="${S.loc ? evesIcs() : '#'}">${ic('cal', 18)} Add 60 days of fasting reminders to Calendar</a>` : ''}`)}
-  ${sec('ai', 'spark', 'FadClaude', CONFIG.proxy || S.ai.key ? 'On' : 'Needs a key to answer questions', `
-    <p class="muted">FadClaude answers Islamic questions with Qur\u2019an and Hadith references, using Claude by Anthropic. ${CONFIG.proxy ? 'This app is already connected.' : 'Paste your Anthropic API key (from console.anthropic.com) to turn it on. Searching the du\u2019a book works without a key.'}</p>
+  ${sec('ai', 'spark', 'FadClaude', CONFIG.proxy || S.ai.key ? 'Answers inside Sakinah' : 'Free \u00b7 opens Claude for full answers', `
+    <p class="muted">FadClaude works for free with no setup: it searches your du\u2019a book and the Qur\u2019an, and the <b>Ask Claude (free)</b> button opens Claude with your question. ${CONFIG.proxy ? 'This app is also connected to a FadClaude server, so answers appear inside Sakinah.' : ''}</p>
+    <details class="adv"><summary>Optional: answers inside Sakinah with an API key</summary><p class="muted">Paid. Only needed if you want answers to appear inside the app instead of opening Claude.</p>
     <label class="lbl" for="aikey">Anthropic API key</label><div class="two"><input id="aikey" type="password" autocomplete="off" placeholder="${S.ai.key ? '\u2022\u2022\u2022\u2022 saved' : 'sk-ant-\u2026'}"><button class="btn" id="aisave">Save</button></div>
-    ${S.ai.key ? `<button class="btn wide ghost" id="aidel">Remove saved key</button>` : ''}<p class="muted">The key stays on this phone. Set a monthly spending limit in the Anthropic console.</p>`)}
+    ${S.ai.key ? `<button class="btn wide ghost" id="aidel">Remove saved key</button>` : ''}<p class="muted">The key stays on this phone. Set a monthly spending limit in the Anthropic console.</p></details>`)}
   ${sec('calc', 'clock', 'Prayer time calculation', esc(METHODS[S.method].name.split('(')[0].trim()) + (S.asr === 2 ? ' \u00b7 Hanafi Asr' : ''), `
     <label class="lbl" for="meth">Method</label><select id="meth">${Object.entries(METHODS).map(([k, m]) => `<option value="${k}"${S.method === k ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>
     <label class="lbl" for="asrm">Asr time</label><select id="asrm"><option value="1"${S.asr !== 2 ? ' selected' : ''}>Standard (Shafi\u2018i, Maliki, Hanbali)</option><option value="2"${S.asr === 2 ? ' selected' : ''}>Hanafi</option></select>
@@ -1236,6 +1283,7 @@ document.addEventListener('click', e => {
   if (D.adm) { adMode = D.adm; show('adhkar', false); return; }
   if (D.adc) { adCount(D.adc); return; }
   if (t.id === 'adreset') { store.set(adKey(), {}); show('adhkar', false); return; }
+  if (D.askfree) { askFree(D.askfree); return; }
   if (D.ask) { $('#sq').value = D.ask; runSearch(D.ask); return; }
   if (D.pray) { const p = store.get(prayedKey(), {}); p[D.pray] = !p[D.pray]; store.set(prayedKey(), p); hap(p[D.pray] ? 25 : 8); if (p[D.pray]) tick(false); show(view, false); return; }
   if (D.adp) { S.adhan.prayers[D.adp] = !S.adhan.prayers[D.adp]; save(); show('loc', false); return; }
