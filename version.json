@@ -1,6 +1,10 @@
 {
-  "version": "3.5",
+  "version": "3.6",
   "minWeb": "3.0",
-  "native": { "latest": "3.2", "min": "3.0", "apk": "downloads/Sakinah.apk" },
-  "notes": "Library is now watch and save only"
+  "native": {
+    "latest": "3.2",
+    "min": "3.0",
+    "apk": "downloads/Sakinah.apk"
+  },
+  "notes": "Admin-only uploads; users watch and save"
 }

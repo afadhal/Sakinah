@@ -269,6 +269,7 @@ details.adv{margin-top:10px}details.adv>summary{cursor:pointer;color:var(--or);f
 .two .btn{gap:6px}
 .askc{background:linear-gradient(160deg,#ffc46b,#f39a2f);color:#2a1700;border-radius:18px;padding:16px;margin:12px 0}.askc b{font-size:17px}.askc p{margin:4px 0 12px;font-size:14px;font-weight:600}.askc .btn{background:#1d2a29;color:#fff;gap:8px;min-height:52px;font-size:16px}
 .qres h4{margin:14px 2px 6px;color:var(--mut);font-size:14px}.qres .ev{background:var(--card);border:1px solid var(--line)}
+.adminb{margin:4px 0 12px;background:#1d2a29;color:var(--or);border:1px solid var(--or)}.prog.hide{display:none}.prog{margin:12px 0 4px}
 .rem.newv{background:linear-gradient(135deg,#1f6b5c,#17504a);border-color:#2fae74}.rem.newv .ri{background:#2fae74;color:#fff}
 .tile{position:relative}.badge{position:absolute;top:8px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e5484d;color:#fff;font-style:normal;font-size:12.5px;font-weight:700;display:grid;place-items:center;animation:pop .4s}
 .newtag{display:inline-block;background:#e5484d;color:#fff;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:99px;vertical-align:2px}
@@ -737,7 +738,7 @@ V.setup = () => `
 V.dua = () => head('Du\u2019a Book', 'Tap a part, then a section') + document.getElementById('duabook').innerHTML;
 
 // ============================================================ v3 additions: adhkar, FadClaude search, adhan, reminders, updates
-const APP_VERSION = '3.5';
+const APP_VERSION = '3.6';
 const ADHKAR = JSON.parse(document.getElementById('adhkar-data').textContent);
 const vibOn = () => S.haptic !== false;
 const hap = ms => { if (vibOn()) try { navigator.vibrate && navigator.vibrate(ms || 8); } catch (e) {} };
@@ -1078,7 +1079,7 @@ async function idbAll(prefix) {
 }
 async function idbDel(k) { const db = await idb(); return new Promise(res => { const t = db.transaction('files', 'readwrite'); t.objectStore('files').delete(k); t.oncomplete = res; t.onerror = res; }); }
 let vidUrls = [];
-V.lib = () => head('Library', 'Watch online or save to your phone') + `
+V.lib = () => head('Library', 'Watch online or save to your phone') + `${isAdmin() ? `<button class="btn wide adminb" data-go="admin">${ic('upload', 18)} Admin: upload or remove videos</button>` : ''}
   <h3 class="sh">Videos</h3>
   <div id="shared"></div>
   <h3 class="sh">Sakinah audio</h3>
@@ -1092,6 +1093,80 @@ function fillShared() {
 }
 async function fillLib() { fillShared(); loadShared(); }
 async function videoById(id) { return (await idbAll('vid:')).find(v => v.id === id); }
+
+// ------------------------------------------------------------ admin mode (only with the owner's GitHub key)
+const REPO = 'afadhal/Sakinah', GH = 'https://api.github.com/repos/' + REPO;
+const adminTok = () => (store.get('admin', {}) || {}).token || '';
+const isAdmin = () => !!adminTok();
+const ghHead = t => ({ Authorization: 'Bearer ' + (t || adminTok()), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
+let creditTaps = 0, creditT = null, adminFiles = null, adminBusy = false;
+const MAX_UP = 50 * 1048576;
+V.admin = () => head('Admin', isAdmin() ? 'Only you can see this' : 'Restricted') + (isAdmin() ? `
+  <section class="card"><label class="btn wide filebtn">${ic('upload', 18)} Upload a video or audio for everyone<input type="file" id="adup" accept="video/*,audio/*"></label>
+    <label class="lbl" for="adtitle">Title (optional)</label><input id="adtitle" placeholder="Taken from the file name if left empty" maxlength="80">
+    <div class="prog hide" id="adprog"><div style="width:0%"></div></div><p class="muted" id="admsg">Up to 50 MB per file. MP4 plays on every phone. It reaches every user about 2 minutes after uploading.</p></section>
+  <h3 class="sh">Shared with everyone</h3><div id="adlist"><p class="muted center">Loading\u2026</p></div>
+  <button class="btn wide ghost" id="adlock">${ic('gear', 18)} Lock admin mode on this phone</button>`
+  : `<section class="card"><p class="muted">Admin mode lets the owner upload and remove shared videos. Enter the owner\u2019s GitHub access key. It is checked with GitHub and kept only on this phone.</p>
+    <label class="lbl" for="adtok">GitHub access key</label><input id="adtok" type="password" autocomplete="off" placeholder="github_pat_\u2026">
+    <button class="btn wide" id="adunlock">Unlock</button><p class="muted" id="admsg"></p></section>`);
+async function adminList() {
+  const el = $('#adlist'); if (!el) return;
+  try {
+    const r = await fetch(GH + '/contents/media?ref=main&t=' + Date.now(), { headers: ghHead(), cache: 'no-store' });
+    const j = r.status === 404 ? [] : await r.json(); if (!r.ok && r.status !== 404) throw new Error(j.message || r.status);
+    adminFiles = j.filter(f => f.type === 'file' && !/\.md$/i.test(f.name));
+    if (view !== 'admin') return;
+    el.innerHTML = adminFiles.length ? adminFiles.map(f => `<section class="media"><span class="mic">${ic(/\.(mp3|m4a|aac|ogg|wav)$/i.test(f.name) ? 'bell' : 'film', 22)}</span><div class="mtx"><b>${esc(f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '))}</b><p>${fmtSize(f.size)}</p></div><button class="ib" data-addel="${esc(f.path)}" aria-label="Remove ${esc(f.name)}">${ic('trash', 18)}</button></section>`).join('')
+      : `<section class="empty">${ic('film', 40)}<p><b>Nothing shared yet</b><br>Upload a video above.</p></section>`;
+  } catch (e) { el.innerHTML = `<section class="card err"><b>Couldn\u2019t load the list.</b><p>${esc(e.message)}. Check your internet, or that the key hasn\u2019t expired.</p></section>`; }
+}
+async function adminUnlock() {
+  const t = $('#adtok').value.trim(), m = $('#admsg'); if (!t) return;
+  m.textContent = 'Checking with GitHub\u2026';
+  try {
+    const r = await fetch(GH, { headers: ghHead(t) }); const j = await r.json();
+    if (!r.ok) throw new Error(r.status === 401 ? 'GitHub did not accept this key' : (j.message || 'Error ' + r.status));
+    if (!j.permissions || !j.permissions.push) throw new Error('This key cannot change the Sakinah repository');
+    store.set('admin', { token: t, since: Date.now() }); toast('Admin mode unlocked'); hap(30); show('admin', false);
+  } catch (e) { m.textContent = e.message + '.'; }
+}
+function slugName(title, file) {
+  const ext = ((file.name.match(/\.[^.]+$/) || ['.mp4'])[0]).toLowerCase();
+  const base = (title || file.name.replace(/\.[^.]+$/, '')).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9\u0600-\u06FF ]+/g, ' ').trim().replace(/\s+/g, '-').slice(0, 70) || 'video';
+  return base + ext;
+}
+async function adminUpload(file) {
+  if (!file || adminBusy) return; const m = $('#admsg'), pg = $('#adprog');
+  if (file.size > MAX_UP) { m.textContent = `This file is ${fmtSize(file.size)}. Please compress it under 50 MB (720p is plenty on a phone).`; return; }
+  adminBusy = true;
+  try {
+    let name = slugName($('#adtitle').value, file);
+    if (adminFiles && adminFiles.some(f => f.name === name)) name = name.replace(/(\.[^.]+)$/, '-' + Date.now().toString(36) + '$1');
+    m.textContent = 'Preparing ' + file.name + '\u2026'; pg.classList.remove('hide');
+    const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(file); });
+    await new Promise((res, rej) => {
+      const x = new XMLHttpRequest(); x.open('PUT', GH + '/contents/media/' + encodeURIComponent(name));
+      Object.entries(ghHead()).forEach(([k, v]) => x.setRequestHeader(k, v)); x.setRequestHeader('Content-Type', 'application/json');
+      x.upload.onprogress = e => { if (e.lengthComputable) { const p = Math.round(e.loaded / e.total * 100); pg.firstElementChild.style.width = p + '%'; m.textContent = 'Uploading\u2026 ' + p + '% (keep Sakinah open)'; } };
+      x.onload = () => x.status < 300 ? res() : rej(new Error((() => { try { return JSON.parse(x.responseText).message; } catch (e) { return 'Error ' + x.status; } })()));
+      x.onerror = () => rej(new Error('Network error'));
+      x.send(JSON.stringify({ message: 'Add shared media: ' + name, content: b64, branch: 'main' }));
+    });
+    pg.firstElementChild.style.width = '100%'; m.textContent = '\u2705 Uploaded. Everyone will see it in about 2 minutes.'; $('#adtitle').value = ''; hap(40); toast('Uploaded');
+    setTimeout(adminList, 1500);
+  } catch (e) { m.textContent = 'Upload failed: ' + e.message + '.'; pg.classList.add('hide'); }
+  finally { adminBusy = false; }
+}
+async function adminDelete(path) {
+  const f = (adminFiles || []).find(x => x.path === path); if (!f) return;
+  if (!confirm('Remove \u201c' + f.name + '\u201d for everyone? It disappears from every user\u2019s Library within a few minutes.')) return;
+  try {
+    const r = await fetch(GH + '/contents/' + f.path.split('/').map(encodeURIComponent).join('/'), { method: 'DELETE', headers: { ...ghHead(), 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Remove shared media: ' + f.name, sha: f.sha, branch: 'main' }) });
+    if (!r.ok) throw new Error((await r.json()).message || r.status);
+    toast('Removed'); adminList();
+  } catch (e) { toast('Could not remove: ' + e.message); }
+}
 
 // ------------------------------------------------------------ settings view (v3.2 – simple sections)
 const setOpen = new Set(store.get('setOpen', ['adhan']));
@@ -1138,7 +1213,7 @@ V.loc = () => {
   ${sec('app', 'gear', 'App and updates', 'Version ' + APP_VERSION, `
     <label class="sw"><input type="checkbox" id="haptic" ${S.haptic ? 'checked' : ''}><span></span>Vibrate lightly when I tap</label>
     <button class="btn wide ghost" id="upd">${ic('reset', 18)} Check for updates</button><p class="muted" id="updmsg">Sakinah updates itself whenever you open it with internet.</p>`)}
-  <p class="meta credit">Sakinah \u00b7 Du\u2019a & Salah \u00b7 version ${APP_VERSION}${NATIVE ? ' \u00b7 Android ' + (() => { try { return NATIVE.version(); } catch (e) { return ''; } })() : ''}<br><b>Created and designed by Fadhal Abdullahi</b></p>`;
+  <p class="meta credit" id="credit">Sakinah \u00b7 Du\u2019a & Salah \u00b7 version ${APP_VERSION}${NATIVE ? ' \u00b7 Android ' + (() => { try { return NATIVE.version(); } catch (e) { return ''; } })() : ''}<br><b>Created and designed by Fadhal Abdullahi</b></p>`;
 };
 
 // ------------------------------------------------------------ updates: service worker + version gate
@@ -1208,6 +1283,7 @@ function after(v) {
   if (v === 'loc') renderCities();
   if (v === 'qibla') startCompass(); else stopCompass();
   if (v === 'dua') bindDua();
+  if (v === 'admin' && isAdmin()) adminList();
   if (v === 'lib') { justNew = new Set(newMedia().map(x => x.file)); store.set('seenMedia', SHARED.map(x => x.file)); fillLib(); }
   if (v === 'loc') app.querySelectorAll('details.set').forEach(d => d.addEventListener('toggle', () => { d.open ? setOpen.add(d.dataset.sec) : setOpen.delete(d.dataset.sec); store.set('setOpen', [...setOpen]); }));
   if (v === 'search') { const f = $('#sform'); f.addEventListener('submit', ev => { ev.preventDefault(); runSearch($('#sq').value); }); }
@@ -1243,6 +1319,7 @@ function stopCompass() { if (!compassOn) return; compassOn = false; removeEventL
 // clicks
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-native-url],button[data-native-url]'); if (a) { e.preventDefault(); const u = a.dataset.nativeUrl; if (NATIVE) NATIVE.openUrl(u); else location.href = u; return; }
+  if (e.target.closest('#credit')) { clearTimeout(creditT); creditT = setTimeout(() => creditTaps = 0, 2500); if (++creditTaps >= 5) { creditTaps = 0; show('admin'); } return; }
   const t = e.target.closest('button,[data-go]'); if (!t) return;
   const D = t.dataset;
   if (D.go || t.classList.contains('tile') || t.classList.contains('chip')) hap(6);
@@ -1255,6 +1332,9 @@ document.addEventListener('click', e => {
   if (D.adm) { adMode = D.adm; show('adhkar', false); return; }
   if (D.adc) { adCount(D.adc); return; }
   if (t.id === 'adreset') { store.set(adKey(), {}); show('adhkar', false); return; }
+  if (D.addel) { adminDelete(D.addel); return; }
+  if (t.id === 'adunlock') { adminUnlock(); return; }
+  if (t.id === 'adlock') { if (confirm('Lock admin mode on this phone? You will need the key again to unlock.')) { store.set('admin', {}); toast('Admin mode locked'); show('lib', false); } return; }
   if (D.askfree) { askFree(D.askfree); return; }
   if (D.ask) { $('#sq').value = D.ask; runSearch(D.ask); return; }
   if (D.pray) { const p = store.get(prayedKey(), {}); p[D.pray] = !p[D.pray]; store.set(prayedKey(), p); hap(p[D.pray] ? 25 : 8); if (p[D.pray]) tick(false); show(view, false); return; }
@@ -1319,6 +1399,7 @@ document.addEventListener('change', e => {
   if (id === 'remind') { S.remind = e.target.checked; save(); }
   if (id === 'autoloc') { S.autoLoc = e.target.checked; save(); if (S.autoLoc) locate(false); }
   if (id === 'adon') { S.adhan.on = e.target.checked; save(); scheduleNative(); }
+  if (id === 'adup') { adminUpload(e.target.files[0]); e.target.value = ''; }
   if (id === 'adfile') { const f = e.target.files[0]; if (f) idbPut('adhan', f).then(() => { $('#adfmsg').textContent = 'Saved: ' + f.name; toast('Adhan sound saved'); }).catch(() => toast('Could not save that file')); }
   if (id === 'fron') { S.fastRemind.on = e.target.checked; save(); scheduleNative(); }
   if (id === 'frtime') { S.fastRemind.hour = +e.target.value; save(); scheduleNative(); }
