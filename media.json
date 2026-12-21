@@ -1,22 +1,3 @@
 {
- "items": [
-  {
-   "title": "Second test video",
-   "file": "media/Second-test-video.mp4",
-   "name": "Second-test-video.mp4",
-   "type": "video",
-   "mime": "video/mp4",
-   "size": 40877,
-   "added": 1797863935
-  },
-  {
-   "title": "Test video please ignore",
-   "file": "media/Test-video_please-ignore.mp4",
-   "name": "Test-video_please-ignore.mp4",
-   "type": "video",
-   "mime": "video/mp4",
-   "size": 40877,
-   "added": 1797863935
-  }
- ]
+ "items": []
 }
