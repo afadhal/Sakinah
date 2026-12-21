@@ -27,7 +27,7 @@ final class Alarms {
     }
 
     static String channel(Context c, String kind) {
-        if ("adhan".equals(kind)) return hasAdhan(c) ? "adhan_madinah_1" : "adhan_default_1";
+        if ("adhan".equals(kind)) return hasAdhan(c) ? "adhan_makkah_1" : "adhan_default_1";
         if ("fast".equals(kind)) return "fasting_chime_1";
         return "general_1";
     }

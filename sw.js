@@ -1,6 +1,6 @@
 // Sakinah service worker v3 – network first for the app page so every phone gets updates the moment
 // it is online; cached copy when offline. Change VERSION on each release.
-const VERSION = 'sakinah-v3.0';
+const VERSION = 'sakinah-v3.1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(async c => { await c.addAll(CORE); try { await c.add('./adhan.mp3'); } catch (err) {} }).then(() => self.skipWaiting()));

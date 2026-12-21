@@ -1,6 +1,6 @@
 {
-  "version": "3.0",
+  "version": "3.1",
   "minWeb": "3.0",
-  "native": { "latest": "3.0", "min": "3.0", "apk": "downloads/Sakinah.apk" },
-  "notes": "FadClaude search, morning and evening adhkar, adhan and fasting-day alerts, and automatic updates"
+  "native": { "latest": "3.1", "min": "3.0", "apk": "downloads/Sakinah.apk" },
+  "notes": "Makkah adhan added for prayer-time alerts"
 }

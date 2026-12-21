@@ -694,7 +694,7 @@ V.setup = () => `
 V.dua = () => head('Du\u2019a Book', 'Tap a part, then a section') + document.getElementById('duabook').innerHTML;
 
 // ============================================================ v3 additions: adhkar, FadClaude search, adhan, reminders, updates
-const APP_VERSION = '3.0';
+const APP_VERSION = '3.1';
 const ADHKAR = JSON.parse(document.getElementById('adhkar-data').textContent);
 const vibOn = () => S.haptic !== false;
 const hap = ms => { if (vibOn()) try { navigator.vibrate && navigator.vibrate(ms || 8); } catch (e) {} };
@@ -915,13 +915,13 @@ V.loc = () => {
   <section class="card"><label class="sw"><input type="checkbox" id="adon" ${S.adhan.on ? 'checked' : ''}><span></span>Play the adhan at each prayer time</label>
     <div class="chips wrap">${PR.filter(p => p[0] !== 'sunrise').map(([k, n]) => `<button class="chip${S.adhan.prayers[k] ? ' on' : ''}" data-adp="${k}" aria-pressed="${!!S.adhan.prayers[k]}">${n}</button>`).join('')}</div>
     <label class="lbl" for="adsnd">Sound</label><select id="adsnd">
-      <option value="auto"${S.adhan.sound === 'auto' ? ' selected' : ''}>Automatic (${adhanAvail ? 'Madinah adhan' : 'gentle chime'})</option>
-      <option value="madinah"${S.adhan.sound === 'madinah' ? ' selected' : ''}${adhanAvail ? '' : ' disabled'}>Madinah adhan${adhanAvail ? '' : ' (not added yet)'}</option>
+      <option value="auto"${S.adhan.sound === 'auto' ? ' selected' : ''}>Automatic (${adhanAvail ? 'Makkah adhan' : 'gentle chime'})</option>
+      <option value="madinah"${S.adhan.sound === 'madinah' ? ' selected' : ''}${adhanAvail ? '' : ' disabled'}>Makkah adhan${adhanAvail ? '' : ' (not added yet)'}</option>
       <option value="custom"${S.adhan.sound === 'custom' ? ' selected' : ''}>My own adhan file</option>
       <option value="chime"${S.adhan.sound === 'chime' ? ' selected' : ''}>Gentle chime</option></select>
     ${S.adhan.sound === 'custom' ? `<label class="btn wide ghost filebtn">${ic('plus', 18)} Choose an audio file<input type="file" id="adfile" accept="audio/*"></label><p class="muted" id="adfmsg">The file stays on this phone.</p>` : ''}
     <button class="btn wide ghost" id="adtest">${ic('bell', 18)} Test the adhan</button>
-    ${NATIVE ? `<p class="muted">Android plays the adhan as a notification even when Sakinah is closed${st.madinahAdhan ? ' (Madinah adhan built in)' : ''}. Notifications: <b>${st.notifications ? 'allowed' : 'blocked'}</b>${st.exact === false ? ' \u00b7 exact alarms: <b>off</b>' : ''}.</p>
+    ${NATIVE ? `<p class="muted">Android plays the adhan as a notification even when Sakinah is closed${st.madinahAdhan ? ' (Makkah adhan built in)' : ''}. Notifications: <b>${st.notifications ? 'allowed' : 'blocked'}</b>${st.exact === false ? ' \u00b7 exact alarms: <b>off</b>' : ''}.</p>
       ${!st.notifications ? `<button class="btn wide" data-native="notif">Allow notifications</button>` : ''}${st.exact === false ? `<button class="btn wide" data-native="exact">Allow exact alarms (on-time adhan)</button>` : ''}`
       : IOS ? `<p class="muted">On iPhone the adhan plays while Sakinah is open. For alerts when it\u2019s closed, add prayer alerts to your calendar (refresh every two weeks):</p><a class="btn wide ghost" href="${S.loc ? prayersIcs(14) : '#'}">${ic('cal', 18)} Add next 14 days of prayer alerts</a>`
       : `<p class="muted">The adhan plays while this page is open.</p>`}</section>
