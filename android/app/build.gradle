@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+def ks = file('../app/release.jks')
+android {
+    namespace 'com.fadhalu.duacollection'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.fadhalu.duacollection'
+        minSdk 23
+        targetSdk 34
+        versionCode 30
+        versionName '3.0'
+    }
+    signingConfigs {
+        release {
+            if (ks.exists()) {
+                storeFile ks
+                storePassword System.getenv('SIGNING_PASS')
+                keyAlias 'dua'
+                keyPassword System.getenv('SIGNING_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks.exists()) signingConfig signingConfigs.release
+        }
+    }
+    lint { checkReleaseBuilds false; abortOnError false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
