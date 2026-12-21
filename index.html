@@ -255,7 +255,7 @@ details.set>summary{list-style:none;display:flex;align-items:center;gap:12px;pad
 details.set>summary::-webkit-details-marker{display:none}
 .sic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(255,181,71,.15);color:var(--or)}
 .stx{flex:1;min-width:0}.stx b{display:block;font-size:16.5px}.stx em{display:block;font-style:normal;font-size:13.5px;color:var(--mut);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chev{color:var(--mut);transition:transform .25s}details[open]>summary .chev{transform:rotate(90deg)}
+.schev{flex:none;display:grid;color:var(--mut);transition:transform .25s}details[open]>summary .schev{transform:rotate(90deg)}
 .sbody{padding:0 16px 16px;border-top:1px solid var(--line)}.sbody>.lbl:first-child,.sbody>.sw:first-child{margin-top:14px}
 details.adv{margin-top:10px}details.adv>summary{cursor:pointer;color:var(--or);font-weight:700;padding:8px 0}
 .sndrow{display:flex;align-items:center;gap:8px;margin:8px 0;border-radius:14px;border:1px solid var(--line);background:var(--bg2)}
@@ -1077,7 +1077,7 @@ async function videoById(id) { return (await idbAll('vid:')).find(v => v.id === 
 
 // ------------------------------------------------------------ settings view (v3.2 – simple sections)
 const setOpen = new Set(store.get('setOpen', ['adhan']));
-const sec = (k, icn, title, sub, body) => `<details class="set" data-sec="${k}"${setOpen.has(k) ? ' open' : ''}><summary><span class="sic">${ic(icn, 20)}</span><span class="stx"><b>${title}</b><em>${sub}</em></span><span class="chev">${ic('chev', 18)}</span></summary><div class="sbody">${body}</div></details>`;
+const sec = (k, icn, title, sub, body) => `<details class="set" data-sec="${k}"${setOpen.has(k) ? ' open' : ''}><summary><span class="sic">${ic(icn, 20)}</span><span class="stx"><b>${title}</b><em>${sub}</em></span><span class="schev">${ic('chev', 18)}</span></summary><div class="sbody">${body}</div></details>`;
 V.loc = () => {
   const st = NATIVE ? (() => { try { return JSON.parse(NATIVE.status()); } catch (e) { return {}; } })() : null;
   const ch = soundChoice(), chName = ch === 'custom' ? 'My own file' : ch === 'chime' ? 'Gentle chime' : SOUNDS[ch].name;
