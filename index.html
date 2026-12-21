@@ -737,7 +737,7 @@ V.setup = () => `
 V.dua = () => head('Du\u2019a Book', 'Tap a part, then a section') + document.getElementById('duabook').innerHTML;
 
 // ============================================================ v3 additions: adhkar, FadClaude search, adhan, reminders, updates
-const APP_VERSION = '3.4';
+const APP_VERSION = '3.5';
 const ADHKAR = JSON.parse(document.getElementById('adhkar-data').textContent);
 const vibOn = () => S.haptic !== false;
 const hap = ms => { if (vibOn()) try { navigator.vibrate && navigator.vibrate(ms || 8); } catch (e) {} };
@@ -1078,47 +1078,19 @@ async function idbAll(prefix) {
 }
 async function idbDel(k) { const db = await idb(); return new Promise(res => { const t = db.transaction('files', 'readwrite'); t.objectStore('files').delete(k); t.oncomplete = res; t.onerror = res; }); }
 let vidUrls = [];
-V.lib = () => head('Library', 'Listen, watch, upload and save to your phone') + `
+V.lib = () => head('Library', 'Watch online or save to your phone') + `
+  <h3 class="sh">Videos</h3>
+  <div id="shared"></div>
   <h3 class="sh">Sakinah audio</h3>
   ${BUILTIN.map(m => `<section class="media"><span class="mic">${ic(m.k === 'iftar' ? 'dates' : 'bell', 22)}</span><div class="mtx"><b>${esc(m.title)}</b><p>${esc(m.sub)}</p></div>
-    <div class="mbt">${playBtn(m.k, 'Play')}<button class="btn ghost" data-dl="${esc(m.src)}" data-name="${esc(m.file)}" data-mime="audio/mpeg">${ic('download', 18)}<span>Save</span></button></div></section>`).join('')}
-  <div id="shared"></div>
-  <h3 class="sh">My videos</h3>
-  <section class="card upl"><label class="btn wide filebtn">${ic('upload', 18)} Upload videos from this phone<input type="file" id="vidup" accept="video/*" multiple></label>
-    <p class="muted">Your videos are kept privately inside Sakinah on this phone, so you can watch them offline and save them back to the phone at any time. <span id="vstore"></span></p></section>
-  <div id="myvids"><p class="muted center">Loading\u2026</p></div>`;
+    <div class="mbt">${playBtn(m.k, 'Play')}<button class="btn ghost" data-dl="${esc(m.src)}" data-name="${esc(m.file)}" data-mime="audio/mpeg">${ic('download', 18)}<span>Save</span></button></div></section>`).join('')}`;
 function fillShared() {
   const el = $('#shared'); if (!el) return;
-  el.innerHTML = SHARED.length ? `<h3 class="sh">Shared videos & audio</h3>` + SHARED.map(m => m.type === 'video'
+  el.innerHTML = SHARED.length ? SHARED.map(m => m.type === 'video'
     ? `<section class="media vid"><video controls playsinline preload="metadata" src="${esc(m.url)}#t=0.1"></video><div class="mrow"><div class="mtx"><b>${justNew.has(m.file) ? '<span class="newtag">New</span> ' : ''}${esc(m.title)}</b><p>${m.size ? fmtSize(m.size) : ''}</p></div><button class="btn ghost" data-dl="${esc(m.url)}" data-name="${esc(m.name || m.title)}" data-mime="${esc(m.mime || '')}">${ic('download', 18)}<span>Save</span></button></div></section>`
-    : `<section class="media"><span class="mic">${ic('bell', 22)}</span><div class="mtx"><b>${esc(m.title)}</b><p>${m.size ? fmtSize(m.size) : ''}</p></div><div class="mbt">${playBtn('url:' + m.url, 'Play')}<button class="btn ghost" data-dl="${esc(m.url)}" data-name="${esc(m.name || m.title)}" data-mime="${esc(m.mime || '')}">${ic('download', 18)}<span>Save</span></button></div></section>`).join('') : '';
+    : `<section class="media"><span class="mic">${ic('bell', 22)}</span><div class="mtx"><b>${esc(m.title)}</b><p>${m.size ? fmtSize(m.size) : ''}</p></div><div class="mbt">${playBtn('url:' + m.url, 'Play')}<button class="btn ghost" data-dl="${esc(m.url)}" data-name="${esc(m.name || m.title)}" data-mime="${esc(m.mime || '')}">${ic('download', 18)}<span>Save</span></button></div></section>`).join('') : `<section class="empty">${ic('film', 40)}<p><b>No videos yet</b><br>New videos appear here automatically when they are added. ${navigator.onLine ? '' : 'Connect to the internet to see them.'}</p></section>`;
 }
-async function fillLib() {
-  fillShared(); loadShared();
-  const el = $('#myvids'); if (!el) return;
-  vidUrls.forEach(u => URL.revokeObjectURL(u)); vidUrls = [];
-  let vids = []; try { vids = (await idbAll('vid:')).sort((a, b) => b.added - a.added); } catch (e) {}
-  if (view !== 'lib') return;
-  el.innerHTML = vids.length ? vids.map(v => { const u = URL.createObjectURL(v.blob); vidUrls.push(u);
-    return `<section class="media vid"><video controls playsinline preload="metadata" src="${u}#t=0.1"></video><div class="mrow"><div class="mtx"><b>${esc(v.name)}</b><p>${fmtSize(v.size)} \u00b7 added ${new Date(v.added).toLocaleDateString()}</p></div>
-      <button class="btn ghost" data-vdl="${esc(v.id)}">${ic('download', 18)}<span>Save</span></button><button class="ib" data-vdel="${esc(v.id)}" aria-label="Delete ${esc(v.name)}">${ic('trash', 18)}</button></div></section>`; }).join('')
-    : `<section class="empty">${ic('film', 40)}<p><b>No videos yet</b><br>Tap \u201cUpload videos\u201d to add lectures, recitations or family videos.</p></section>`;
-  try { if (navigator.storage && navigator.storage.estimate) { const s = await navigator.storage.estimate(); const v = $('#vstore'); if (v) v.textContent = `Space used: ${fmtSize(s.usage || 0)}${s.quota ? ' of about ' + fmtSize(s.quota) : ''}.`; } } catch (e) {}
-}
-async function addVideos(files) {
-  if (!files || !files.length) return;
-  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
-  let ok = 0;
-  for (const f of files) {
-    if (!/^video\//.test(f.type) && !/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name)) { toast(f.name + ' is not a video'); continue; }
-    toast('Adding ' + f.name + '\u2026');
-    const id = 'vid:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    try { await idbPut(id, { id, name: f.name.replace(/\.[^.]+$/, ''), ext: (f.name.match(/\.[^.]+$/) || ['.mp4'])[0], type: f.type || 'video/mp4', size: f.size, added: Date.now(), blob: f }); ok++; }
-    catch (e) { toast('Not enough space on this phone for ' + f.name); }
-  }
-  if (ok) { toast(ok === 1 ? 'Video added' : ok + ' videos added'); hap(20); }
-  fillLib();
-}
+async function fillLib() { fillShared(); loadShared(); }
 async function videoById(id) { return (await idbAll('vid:')).find(v => v.id === id); }
 
 // ------------------------------------------------------------ settings view (v3.2 – simple sections)
@@ -1347,7 +1319,6 @@ document.addEventListener('change', e => {
   if (id === 'remind') { S.remind = e.target.checked; save(); }
   if (id === 'autoloc') { S.autoLoc = e.target.checked; save(); if (S.autoLoc) locate(false); }
   if (id === 'adon') { S.adhan.on = e.target.checked; save(); scheduleNative(); }
-  if (id === 'vidup') { addVideos([...e.target.files]); e.target.value = ''; }
   if (id === 'adfile') { const f = e.target.files[0]; if (f) idbPut('adhan', f).then(() => { $('#adfmsg').textContent = 'Saved: ' + f.name; toast('Adhan sound saved'); }).catch(() => toast('Could not save that file')); }
   if (id === 'fron') { S.fastRemind.on = e.target.checked; save(); scheduleNative(); }
   if (id === 'frtime') { S.fastRemind.hour = +e.target.value; save(); scheduleNative(); }
