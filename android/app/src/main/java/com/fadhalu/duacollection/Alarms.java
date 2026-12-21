@@ -26,8 +26,16 @@ final class Alarms {
         return id == 0 ? null : Uri.parse("android.resource://" + c.getPackageName() + "/" + id);
     }
 
-    static String channel(Context c, String kind) {
-        if ("adhan".equals(kind)) return hasAdhan(c) ? "adhan_makkah_1" : "adhan_default_1";
+    static String channel(Context c, String kind) { return channel(c, kind, "makkah"); }
+
+    /** One notification channel per sound, because Android fixes a channel's sound once it is created. */
+    static String channel(Context c, String kind, String sound) {
+        if ("adhan".equals(kind)) {
+            if ("mishary".equals(sound) && raw(c, "adhan_mishary") != null) return "adhan_mishary_1";
+            if ("chime".equals(sound)) return "adhan_chime_1";
+            return hasAdhan(c) ? "adhan_makkah_1" : "adhan_default_1";
+        }
+        if ("iftar".equals(kind)) return raw(c, "iftar_dua") != null ? "iftar_dua_1" : "fasting_chime_1";
         if ("fast".equals(kind)) return "fasting_chime_1";
         return "general_1";
     }
@@ -48,6 +56,20 @@ final class Alarms {
         f.setSound(chime != null ? chime : RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), note);
         f.enableVibration(true);
         NotificationChannel g = new NotificationChannel(channel(c, "general"), "General", NotificationManager.IMPORTANCE_DEFAULT);
+        Uri mish = raw(c, "adhan_mishary");
+        if (mish != null) {
+            NotificationChannel m = new NotificationChannel("adhan_mishary_1", "Adhan · Mishary Alafasy", NotificationManager.IMPORTANCE_HIGH);
+            m.setDescription("Adhan by Mishary Alafasy at each prayer time");
+            m.setSound(mish, alarm); m.enableVibration(true); nm.createNotificationChannel(m);
+        }
+        NotificationChannel ch = new NotificationChannel("adhan_chime_1", "Adhan · gentle chime", NotificationManager.IMPORTANCE_HIGH);
+        ch.setSound(chime != null ? chime : RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), note); nm.createNotificationChannel(ch);
+        Uri ifd = raw(c, "iftar_dua");
+        if (ifd != null) {
+            NotificationChannel i = new NotificationChannel("iftar_dua_1", "Iftar du’a", NotificationManager.IMPORTANCE_HIGH);
+            i.setDescription("Plays the du’a for breaking the fast at Maghrib on fasting days");
+            i.setSound(ifd, note); i.enableVibration(true); nm.createNotificationChannel(i);
+        }
         nm.createNotificationChannel(a);
         nm.createNotificationChannel(f);
         nm.createNotificationChannel(g);
@@ -72,6 +94,7 @@ final class Alarms {
         Intent i = new Intent(c, AlarmReceiver.class);
         i.putExtra("id", o.optInt("id"));
         i.putExtra("kind", o.optString("kind", "general"));
+        i.putExtra("sound", o.optString("sound", "makkah"));
         i.putExtra("title", o.optString("title", "Sakinah"));
         i.putExtra("text", o.optString("text", ""));
         return PendingIntent.getBroadcast(c, o.optInt("id"), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -104,16 +127,20 @@ final class Alarms {
     }
 
     @SuppressWarnings("deprecation")
-    static void notify(Context c, String kind, int id, String title, String text) {
+    static void notify(Context c, String kind, int id, String title, String text) { notify(c, kind, "makkah", id, title, text); }
+
+    @SuppressWarnings("deprecation")
+    static void notify(Context c, String kind, String sound, int id, String title, String text) {
         ensureChannels(c);
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, channel(c, kind)) : new Notification.Builder(c);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, channel(c, kind, sound)) : new Notification.Builder(c);
         b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
             .setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true).setContentIntent(pi)
             .setColor(0xFFF3922B);
         if (Build.VERSION.SDK_INT < 26) {
-            Uri s = "adhan".equals(kind) ? raw(c, "adhan") : raw(c, "chime");
+            Uri s = "adhan".equals(kind) ? ("mishary".equals(sound) && raw(c, "adhan_mishary") != null ? raw(c, "adhan_mishary") : "chime".equals(sound) ? raw(c, "chime") : raw(c, "adhan"))
+                : "iftar".equals(kind) && raw(c, "iftar_dua") != null ? raw(c, "iftar_dua") : raw(c, "chime");
             b.setSound(s != null ? s : RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)).setPriority(Notification.PRIORITY_HIGH);
         }
         if ("adhan".equals(kind)) b.setCategory(Notification.CATEGORY_ALARM);

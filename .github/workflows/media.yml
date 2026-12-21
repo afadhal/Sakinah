@@ -1,0 +1,36 @@
+name: Update media list
+on:
+  push:
+    paths: ['media/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build media.json from the media folder
+        run: |
+          python3 - <<'PY'
+          import json, os, re, mimetypes
+          V = {'.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.3gp': 'video/3gpp'}
+          A = {'.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.ogg': 'audio/ogg', '.wav': 'audio/wav'}
+          items = []
+          for root, _, files in os.walk('media'):
+              for f in files:
+                  ext = os.path.splitext(f)[1].lower()
+                  if ext not in V and ext not in A: continue
+                  p = os.path.join(root, f).replace(os.sep, '/')
+                  title = re.sub(r'[-_]+', ' ', os.path.splitext(f)[0]).strip()
+                  items.append({'title': title, 'file': p, 'name': f, 'type': 'video' if ext in V else 'audio',
+                                'mime': V.get(ext) or A.get(ext), 'size': os.path.getsize(p), 'added': int(os.path.getmtime(p))})
+          items.sort(key=lambda x: x['title'].lower())
+          json.dump({'items': items}, open('media.json', 'w'), indent=1)
+          print(len(items), 'items')
+          PY
+      - name: Commit if changed
+        run: |
+          git config user.name "sakinah-bot"; git config user.email "actions@users.noreply.github.com"
+          git add media.json
+          git diff --cached --quiet || (git commit -m "Update media list" && git push)

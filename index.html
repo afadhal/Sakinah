@@ -238,6 +238,35 @@ details[open]>summary .chev{transform:rotate(-135deg);margin:6px 6px 0 0}
 .alc .btn{background:#1d2a29;color:#fff}.alc .btn.ghost{background:rgba(0,0,0,.12);color:#2a1700}
 .alert.upd .alc{background:linear-gradient(160deg,#1f5a56,#174745);color:var(--ink)}.alert.upd .alc .btn{background:linear-gradient(135deg,var(--or),var(--or2));color:#2a1700}.alert.upd .alc .btn.ghost{background:var(--card);color:var(--ink)}
 .nav div{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* v3.2 library + simple settings */
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.btn svg{flex:none}.playb.playing,.play1.playing{background:#2fae74;color:#fff;border-color:#2fae74}
+.d .playb{margin-top:10px}
+.media{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0}
+.mic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(255,181,71,.15);color:var(--or)}
+.mtx{flex:1;min-width:0}.mtx b{display:block;font-size:16px;overflow-wrap:anywhere}.mtx p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.mbt{display:flex;gap:8px;width:100%}.mbt .btn{flex:1;min-height:46px;gap:6px;background:var(--bg2);border:1px solid var(--line)}.mrow .btn.ghost{background:var(--bg2);border:1px solid var(--line)}
+.media.vid{display:block;padding:0;overflow:hidden}.media.vid video{display:block;width:100%;max-height:60vh;background:#000;aspect-ratio:16/9}
+.mrow{display:flex;align-items:center;gap:8px;padding:10px 12px}.mrow .btn{min-height:44px;gap:6px;padding:0 14px}
+.empty{text-align:center;padding:26px 16px;border:2px dashed var(--line);border-radius:18px;color:var(--mut)}.empty svg{color:var(--or);opacity:.8}.empty p{margin:8px 0 0}.empty b{color:var(--ink)}
+.upl .btn{font-size:16px;min-height:54px}.center{text-align:center}
+details.set{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:10px 0;overflow:hidden}
+details.set>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;min-height:64px}
+details.set>summary::-webkit-details-marker{display:none}
+.sic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(255,181,71,.15);color:var(--or)}
+.stx{flex:1;min-width:0}.stx b{display:block;font-size:16.5px}.stx em{display:block;font-style:normal;font-size:13.5px;color:var(--mut);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{color:var(--mut);transition:transform .25s}details[open]>summary .chev{transform:rotate(90deg)}
+.sbody{padding:0 16px 16px;border-top:1px solid var(--line)}.sbody>.lbl:first-child,.sbody>.sw:first-child{margin-top:14px}
+details.adv{margin-top:10px}details.adv>summary{cursor:pointer;color:var(--or);font-weight:700;padding:8px 0}
+.sndrow{display:flex;align-items:center;gap:8px;margin:8px 0;border-radius:14px;border:1px solid var(--line);background:var(--bg2)}
+.sndrow.on{border-color:var(--or);background:rgba(255,181,71,.1)}
+.sndsel{flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;min-height:56px;color:var(--ink)}
+.sndsel b{display:block;font-size:15.5px}.sndsel em{display:block;font-style:normal;font-size:12.5px;color:var(--mut)}
+.radio{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);position:relative}
+.sndrow.on .radio{border-color:var(--or)}.sndrow.on .radio:after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--or)}
+.play1{margin-right:8px}
+.altr{font-style:italic;font-weight:600;margin:4px 0 12px!important}.alc .playb{margin-bottom:10px}
+.two .btn{gap:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
 </style></head><body>
 <div class="wm" aria-hidden="true"></div>
@@ -437,6 +466,13 @@ const I = {
   gps: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   dates: '<path d="M12 3c3 2 4 5 4 8 0 5-2 9-4 10-2-1-4-5-4-10 0-3 1-6 4-8z"/>',
+  chev: '<path d="m9 6 6 6-6 6"/>',
+  play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
+  stop: '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  upload: '<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
@@ -481,7 +517,7 @@ V.home = () => {
   ${rem.map(r => `<section class="rem ${r.cls}" data-go="fast"><span class="ri">${ic(r.icon, 24)}</span><div><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div></section>`).join('')}
   <button class="search-bar" data-go="search">${ic('search', 20)}<span>Ask FadClaude or search du\u2019as\u2026</span></button>
   <section class="tiles">
-    ${[['adhkar', 'sunrise', 'Adhkar'], ['dua', 'book', 'Du\u2019a Book'], ['prayer', 'clock', 'Prayer'], ['qibla', 'compass', 'Qibla'], ['fast', 'moon', 'Fasting'], ['cal', 'cal', 'Calendar'], ['tasbih', 'beads', 'Tasbih'], ['search', 'spark', 'FadClaude'], ['loc', 'gear', 'Settings']]
+    ${[['adhkar', 'sunrise', 'Adhkar'], ['dua', 'book', 'Du\u2019a Book'], ['prayer', 'clock', 'Prayer'], ['qibla', 'compass', 'Qibla'], ['fast', 'moon', 'Fasting'], ['cal', 'cal', 'Calendar'], ['tasbih', 'beads', 'Tasbih'], ['search', 'spark', 'FadClaude'], ['lib', 'film', 'Library']]
       .map(([g, i, n]) => `<button class="tile" data-go="${g}"><span>${ic(i, 26)}</span>${n}</button>`).join('')}
   </section>
   <section class="times">
@@ -588,6 +624,7 @@ V.fast = () => {
     : `<section class="hero"><div><p class="k">Next Sunnah fast</p><h2>${DAYS[dow(nf[0][0])]}</h2><p class="big sm">${nf[0][0][2]} ${MONTHS[nf[0][0][1] - 1].slice(0, 3)}</p><p class="cd">Suhur ends at Fajr ${hhmm(timesFor(nf[0][0]).t.fajr)} \u00b7 Iftar ${hhmm(timesFor(nf[0][0]).t.maghrib)}</p></div><div class="hr"><span class="moonart">${ic('moon', 54)}</span></div></section>`}
   <h3 class="sh">Du\u2019a when breaking the fast</h3>
   ${duaCard(BISM, 'small')}${duaCard(IFTAR, 'main')}
+  ${playBtn('iftar', 'Listen to the du\u2019a', 'wide')}
   <p class="meta">Break your fast quickly at Maghrib with fresh dates, dry dates or water (Abu Dawud, at-Tirmidhi). The du\u2019a of a fasting person is not turned back (Ibn Majah), so make du\u2019a before iftar.</p>
   ${duaCard(HOST, 'small')}
   <h3 class="sh">Coming fasts</h3>
@@ -694,7 +731,7 @@ V.setup = () => `
 V.dua = () => head('Du\u2019a Book', 'Tap a part, then a section') + document.getElementById('duabook').innerHTML;
 
 // ============================================================ v3 additions: adhkar, FadClaude search, adhan, reminders, updates
-const APP_VERSION = '3.1';
+const APP_VERSION = '3.2';
 const ADHKAR = JSON.parse(document.getElementById('adhkar-data').textContent);
 const vibOn = () => S.haptic !== false;
 const hap = ms => { if (vibOn()) try { navigator.vibrate && navigator.vibrate(ms || 8); } catch (e) {} };
@@ -821,25 +858,13 @@ async function runSearch(q, forceAI) {
 
 // ------------------------------------------------------------ adhan player (in-app) and reminders
 const NATIVE = window.SakinahNative || null;
-let adhanAvail = store.get('adhanAvail', null);
-async function probeAdhan() { try { const r = await fetch('adhan.mp3', { method: 'HEAD', cache: 'no-store' }); adhanAvail = r.ok; store.set('adhanAvail', adhanAvail); } catch (e) { if (adhanAvail === null) adhanAvail = false; } }
-const soundChoice = () => S.adhan.sound === 'auto' ? (adhanAvail ? 'madinah' : 'chime') : S.adhan.sound;
+let adhanAvail = true; function probeAdhan() {}
 function idb() { return new Promise((res, rej) => { const r = indexedDB.open('sakinah', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function idbPut(k, v) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('files', 'readwrite'); t.objectStore('files').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
 async function idbGet(k) { const db = await idb(); return new Promise(res => { const t = db.transaction('files').objectStore('files').get(k); t.onsuccess = () => res(t.result); t.onerror = () => res(null); }); }
 const player = new Audio(); player.preload = 'none';
 let audioUnlocked = false;
 document.addEventListener('pointerdown', () => { if (audioUnlocked) return; audioUnlocked = true; try { player.muted = true; player.play().then(() => { player.pause(); player.muted = false; }).catch(() => { player.muted = false; }); } catch (e) {} }, { once: true });
-async function playAdhan(kind) {
-  stopAudio(); const ch = kind === 'fast' ? 'chime' : soundChoice();
-  if (ch === 'chime') { tick(true); setTimeout(() => tick(true), 900); return; }
-  try {
-    if (ch === 'custom') { const b = await idbGet('adhan'); if (!b) { tick(true); return; } player.src = URL.createObjectURL(b); }
-    else player.src = 'adhan.mp3';
-    player.currentTime = 0; await player.play();
-  } catch (e) { tick(true); }
-}
-function stopAudio() { try { player.pause(); } catch (e) {} }
 function alertOverlay(kind, title, sub, ar) {
   const o = $('#alert'); o.className = 'alert on ' + kind;
   o.innerHTML = `<div class="alc">${ar ? `<p class="ar">${esc(ar)}</p>` : ''}<h2>${esc(title)}</h2><p>${esc(sub)}</p><button class="btn wide" id="alstop">${kind === 'adhan' ? 'Stop adhan' : 'OK'}</button></div>`;
@@ -852,6 +877,11 @@ function checkAlarms() {
     if (k === 'sunrise' || !S.adhan.prayers[k]) continue; const key = ymd.join('-') + k;
     if (now >= at[k] && now - at[k] < 120000 && !fired[key]) { fired[key] = 1; store.set(firedKey, fired); playAdhan('adhan'); alertOverlay('adhan', `${n} \u00b7 ${hhmm(t[k])}`, `It is time for ${n} prayer${S.loc.name ? ' in ' + S.loc.name : ''}.`, 'حَيَّ عَلَى الصَّلَاةِ'); }
   }
+  if (S.fastRemind.on && !NATIVE && fastLabel(dayInfo(ymd))) { const key = 'iftar' + ymd.join('-');
+    if (now >= at.maghrib && now - at.maghrib < 300000 && !fired[key]) { fired[key] = 1; store.set(firedKey, fired);
+      const left = 240000 - (now - at.maghrib);
+      if (S.adhan.on && S.adhan.prayers.maghrib && left > 0) { afterAdhan = iftarOverlay; setTimeout(() => { if (afterAdhan === iftarOverlay) { afterAdhan = null; iftarOverlay(); } }, left); }
+      else iftarOverlay(); } }
   if (S.fastRemind.on && !NATIVE) { const ev = eveAt(ymd), key = 'eve' + ymd.join('-'), tm = fastLabel(dayInfo(ymdAdd(ymd, 1)));
     if (tm && now >= ev && now - ev < 120000 && !fired[key]) { fired[key] = 1; store.set(firedKey, fired); playAdhan('fast'); alertOverlay('fast', 'Tomorrow is a fasting day', `${tm}. Make your intention tonight and eat suhur before Fajr at ${hhmm(timesFor(ymdAdd(ymd, 1)).t.fajr)}.`, 'نَوَيْتُ الصِّيَام'); } }
 }
@@ -874,9 +904,9 @@ function scheduleNative() {
   schedT = setTimeout(() => {
     const list = [], now = Date.now(), d0 = todayYMD();
     if (S.adhan.on) for (let d = 0; d < 7; d++) { const ymd = ymdAdd(d0, d), { at, t } = timesFor(ymd);
-      PR.forEach(([k, n], i) => { if (k !== 'sunrise' && S.adhan.prayers[k] && at[k] > now) list.push({ id: 1000 + d * 10 + i, at: at[k], kind: 'adhan', title: `${n} \u00b7 ${hhmm(t[k])}`, text: `It is time for ${n} prayer${S.loc.name ? ' in ' + S.loc.name : ''}. \u062d\u064e\u064a\u0651\u064e \u0639\u064e\u0644\u064e\u0649 \u0627\u0644\u0635\u0651\u064e\u0644\u064e\u0627\u0629\u0650` }); }); }
+      PR.forEach(([k, n], i) => { if (k !== 'sunrise' && S.adhan.prayers[k] && at[k] > now) list.push({ id: 1000 + d * 10 + i, at: at[k], kind: 'adhan', sound: ['mishary', 'chime'].includes(soundChoice()) ? soundChoice() : 'makkah', title: `${n} \u00b7 ${hhmm(t[k])}`, text: `It is time for ${n} prayer${S.loc.name ? ' in ' + S.loc.name : ''}. \u062d\u064e\u064a\u0651\u064e \u0639\u064e\u0644\u064e\u0649 \u0627\u0644\u0635\u0651\u064e\u0644\u064e\u0627\u0629\u0650` }); }); }
     if (S.fastRemind.on) upcomingEves(30).forEach((e, i) => { const at = eveAt(e.eve); if (at > now) list.push({ id: 3000 + i, at, kind: 'fast', title: 'Tomorrow is a fasting day', text: `${e.lab}. Make your intention tonight and eat suhur before Fajr at ${hhmm(e.fajr)}. Iftar at ${hhmm(e.maghrib)}.` });
-      const di = dayInfo(e.day), mg = timesFor(e.day).at.maghrib; if (mg > now && i < 14) list.push({ id: 4000 + i, at: mg, kind: 'fast', title: 'Iftar: break your fast', text: 'Bismillah. Then say: Dhahabaẓ-ẓama\u2019u wabtallatil-\u2018urūq, wa thabatal-ajru in shā\u2019 Allāh.' }); });
+      const di = dayInfo(e.day), mg = timesFor(e.day).at.maghrib; const mgAt = mg + (S.adhan.on && S.adhan.prayers.maghrib ? 4 * 60000 : 0); if (mgAt > now && i < 14) list.push({ id: 4000 + i, at: mgAt, kind: 'iftar', title: 'Iftar: break your fast', text: 'Bismillah. Then say: Dhahabaẓ-ẓama\u2019u wabtallatil-\u2018urūq, wa thabatal-ajru in shā\u2019 Allāh.' }); });
     try { NATIVE.schedule(JSON.stringify(list)); } catch (e) {}
   }, 400);
 }
@@ -899,53 +929,185 @@ function prayersIcs(days) {
 const prayedKey = () => 'prayed_' + todayYMD().join('-');
 const prayedCount = () => { const p = store.get(prayedKey(), {}); return ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].filter(k => p[k]).length; };
 
-// ------------------------------------------------------------ settings view (v3)
+// ------------------------------------------------------------ sounds (v3.2)
+const SOUNDS = { makkah: { name: 'Makkah adhan', src: 'adhan.mp3' }, mishary: { name: 'Mishary Alafasy adhan', src: 'adhan-mishary.mp3' } };
+const IFTAR_SRC = 'iftar-dua.mp3';
+if (S.adhan && (S.adhan.sound === 'madinah' || S.adhan.sound === 'auto')) { S.adhan.sound = 'makkah'; save(); }
+const soundChoice = () => SOUNDS[S.adhan.sound] || ['custom', 'chime'].includes(S.adhan.sound) ? S.adhan.sound : 'makkah';
+const blobUrls = {};
+async function srcFor(url) {
+  if (blobUrls[url]) return blobUrls[url];
+  try { const r = await fetch(url); if (!r.ok) throw 0; return (blobUrls[url] = URL.createObjectURL(await r.blob())); } catch (e) { return url; }
+}
+let playing = '', afterAdhan = null;
+function markPlaying(k) { playing = k; document.querySelectorAll('[data-play]').forEach(b => { const on = b.dataset.play === k; b.classList.toggle('playing', on); const l = b.querySelector('.pl'); if (l) l.textContent = on ? 'Stop' : (b.dataset.lab || 'Play'); const i = b.querySelector('.pi'); if (i) i.innerHTML = ic(on ? 'stop' : 'play', 18); }); }
+async function playSrc(url, key) {
+  stopAudio(); player.src = await srcFor(url); player.currentTime = 0; markPlaying(key || url); await player.play();
+}
+player.addEventListener('ended', () => { markPlaying(''); if (afterAdhan) { const f = afterAdhan; afterAdhan = null; setTimeout(f, 1200); } });
+async function playAdhan(kind) {
+  stopAudio();
+  try {
+    if (kind === 'iftar') return await playSrc(IFTAR_SRC, 'iftar');
+    const ch = kind === 'fast' ? 'chime' : soundChoice();
+    if (ch === 'chime') { tick(true); setTimeout(() => tick(true), 900); return; }
+    if (ch === 'custom') { const b = await idbGet('adhan'); if (!b) { tick(true); return; } stopAudio(); player.src = URL.createObjectURL(b); player.currentTime = 0; markPlaying('custom'); return await player.play(); }
+    await playSrc(SOUNDS[ch].src, ch);
+  } catch (e) { tick(true); }
+}
+function stopAudio() { afterAdhan = afterAdhan; try { player.pause(); } catch (e) {} markPlaying(''); }
+function togglePlay(k) {
+  if (playing === k) { afterAdhan = null; stopAudio(); return; }
+  if (k === 'iftar') playAdhan('iftar');
+  else if (k === 'chime') { stopAudio(); tick(true); setTimeout(() => tick(true), 900); }
+  else if (k === 'custom') { const keep = S.adhan.sound; S.adhan.sound = 'custom'; playAdhan('adhan'); S.adhan.sound = keep; }
+  else if (SOUNDS[k]) playSrc(SOUNDS[k].src, k).catch(() => tick(true));
+  else if (k.startsWith('url:')) playSrc(k.slice(4), k).catch(() => toast('Could not play this file'));
+}
+const playBtn = (k, lab, cls) => `<button class="btn ${cls || 'ghost'} playb" data-play="${esc(k)}" data-lab="${esc(lab)}"><span class="pi">${ic(playing === k ? 'stop' : 'play', 18)}</span><span class="pl">${playing === k ? 'Stop' : esc(lab)}</span></button>`;
+function iftarOverlay() {
+  alertOverlay('fast', 'Break your fast', 'Bismillah. Break your fast with dates or water, then say:', IFTAR.ar);
+  const c = $('#alert #alstop'); if (c) c.insertAdjacentHTML('beforebegin', `<p class="altr">${esc(IFTAR.tr)}</p>${playBtn('iftar', 'Hear the du\u2019a again', 'ghost')}`);
+  playAdhan('iftar');
+}
+
+// ------------------------------------------------------------ downloads to the phone
+const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(n > 104857600 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const safeName = s => String(s).replace(/[\\/:*?"<>|#&']+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Sakinah file';
+async function downloadFile(src, name, mime) {
+  name = safeName(name);
+  try {
+    const nativeSave = NATIVE && typeof NATIVE.saveStart === 'function';
+    let blob = src instanceof Blob ? src : null;
+    if (nativeSave || (IOS && navigator.canShare)) {
+      if (!blob) { toast('Preparing ' + name + '\u2026'); const r = await fetch(src); if (!r.ok) throw new Error('fetch'); blob = await r.blob(); }
+    }
+    if (nativeSave) {
+      const id = NATIVE.saveStart(name, mime || blob.type || 'application/octet-stream'); if (!id) throw new Error('start');
+      const CH = 3 * 262144;
+      for (let o = 0; o < blob.size; o += CH) {
+        const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob.slice(o, o + CH)); });
+        if (!NATIVE.saveChunk(id, b64)) throw new Error('write');
+        if (blob.size > 4 * CH) toast('Saving ' + Math.min(100, Math.round((o + CH) / blob.size * 100)) + '%');
+      }
+      const where = NATIVE.saveEnd(id); if (!where) throw new Error('end');
+      toast('Saved to ' + where); hap(20); return;
+    }
+    if (IOS && blob && navigator.canShare) {
+      const f = new File([blob], name, { type: mime || blob.type });
+      if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: name }); } catch (e) { if (e.name !== 'AbortError') throw e; } return; }
+    }
+    const a = document.createElement('a'); a.href = blob ? URL.createObjectURL(blob) : src; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast(IOS ? 'Tap Download, then find it in Files \u203a Downloads' : 'Downloading ' + name);
+  } catch (e) { toast('Could not save ' + name + '. Check your storage and try again.'); }
+}
+
+// ------------------------------------------------------------ library: audio, shared videos, my videos
+const BUILTIN = [
+  { k: 'makkah', title: 'Adhan \u00b7 Makkah', sub: 'Plays at prayer times (choose in Settings)', src: 'adhan.mp3', file: 'Adhan Makkah.mp3' },
+  { k: 'mishary', title: 'Adhan \u00b7 Mishary Alafasy', sub: 'Plays at prayer times (choose in Settings)', src: 'adhan-mishary.mp3', file: 'Adhan Mishary Alafasy.mp3' },
+  { k: 'iftar', title: 'Du\u2019a for breaking the fast', sub: 'Plays at Maghrib on fasting days', src: IFTAR_SRC, file: 'Iftar dua.mp3' },
+];
+let SHARED = store.get('sharedMedia', []);
+async function loadShared() {
+  try { const base = location.protocol === 'file:' ? 'https://afadhal.github.io/Sakinah/' : ''; const j = await (await fetch(base + 'media.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    SHARED = (j.items || []).map(x => ({ ...x, url: base + x.file })); store.set('sharedMedia', SHARED); if (view === 'lib') fillShared(); } catch (e) {}
+}
+async function idbAll(prefix) {
+  const db = await idb(); return new Promise(res => { const out = [], req = db.transaction('files').objectStore('files').openCursor(IDBKeyRange.bound(prefix, prefix + '\uffff'));
+    req.onsuccess = () => { const c = req.result; if (c) { out.push(c.value); c.continue(); } else res(out); }; req.onerror = () => res(out); });
+}
+async function idbDel(k) { const db = await idb(); return new Promise(res => { const t = db.transaction('files', 'readwrite'); t.objectStore('files').delete(k); t.oncomplete = res; t.onerror = res; }); }
+let vidUrls = [];
+V.lib = () => head('Library', 'Listen, watch, upload and save to your phone') + `
+  <h3 class="sh">Sakinah audio</h3>
+  ${BUILTIN.map(m => `<section class="media"><span class="mic">${ic(m.k === 'iftar' ? 'dates' : 'bell', 22)}</span><div class="mtx"><b>${esc(m.title)}</b><p>${esc(m.sub)}</p></div>
+    <div class="mbt">${playBtn(m.k, 'Play')}<button class="btn ghost" data-dl="${esc(m.src)}" data-name="${esc(m.file)}" data-mime="audio/mpeg">${ic('download', 18)}<span>Save</span></button></div></section>`).join('')}
+  <div id="shared"></div>
+  <h3 class="sh">My videos</h3>
+  <section class="card upl"><label class="btn wide filebtn">${ic('upload', 18)} Upload videos from this phone<input type="file" id="vidup" accept="video/*" multiple></label>
+    <p class="muted">Your videos are kept privately inside Sakinah on this phone, so you can watch them offline and save them back to the phone at any time. <span id="vstore"></span></p></section>
+  <div id="myvids"><p class="muted center">Loading\u2026</p></div>`;
+function fillShared() {
+  const el = $('#shared'); if (!el) return;
+  el.innerHTML = SHARED.length ? `<h3 class="sh">Shared videos & audio</h3>` + SHARED.map(m => m.type === 'video'
+    ? `<section class="media vid"><video controls playsinline preload="none" src="${esc(m.url)}"></video><div class="mrow"><div class="mtx"><b>${esc(m.title)}</b><p>${m.size ? fmtSize(m.size) : ''}</p></div><button class="btn ghost" data-dl="${esc(m.url)}" data-name="${esc(m.name || m.title)}" data-mime="${esc(m.mime || '')}">${ic('download', 18)}<span>Save</span></button></div></section>`
+    : `<section class="media"><span class="mic">${ic('bell', 22)}</span><div class="mtx"><b>${esc(m.title)}</b><p>${m.size ? fmtSize(m.size) : ''}</p></div><div class="mbt">${playBtn('url:' + m.url, 'Play')}<button class="btn ghost" data-dl="${esc(m.url)}" data-name="${esc(m.name || m.title)}" data-mime="${esc(m.mime || '')}">${ic('download', 18)}<span>Save</span></button></div></section>`).join('') : '';
+}
+async function fillLib() {
+  fillShared(); loadShared();
+  const el = $('#myvids'); if (!el) return;
+  vidUrls.forEach(u => URL.revokeObjectURL(u)); vidUrls = [];
+  let vids = []; try { vids = (await idbAll('vid:')).sort((a, b) => b.added - a.added); } catch (e) {}
+  if (view !== 'lib') return;
+  el.innerHTML = vids.length ? vids.map(v => { const u = URL.createObjectURL(v.blob); vidUrls.push(u);
+    return `<section class="media vid"><video controls playsinline preload="metadata" src="${u}#t=0.1"></video><div class="mrow"><div class="mtx"><b>${esc(v.name)}</b><p>${fmtSize(v.size)} \u00b7 added ${new Date(v.added).toLocaleDateString()}</p></div>
+      <button class="btn ghost" data-vdl="${esc(v.id)}">${ic('download', 18)}<span>Save</span></button><button class="ib" data-vdel="${esc(v.id)}" aria-label="Delete ${esc(v.name)}">${ic('trash', 18)}</button></div></section>`; }).join('')
+    : `<section class="empty">${ic('film', 40)}<p><b>No videos yet</b><br>Tap \u201cUpload videos\u201d to add lectures, recitations or family videos.</p></section>`;
+  try { if (navigator.storage && navigator.storage.estimate) { const s = await navigator.storage.estimate(); const v = $('#vstore'); if (v) v.textContent = `Space used: ${fmtSize(s.usage || 0)}${s.quota ? ' of about ' + fmtSize(s.quota) : ''}.`; } } catch (e) {}
+}
+async function addVideos(files) {
+  if (!files || !files.length) return;
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+  let ok = 0;
+  for (const f of files) {
+    if (!/^video\//.test(f.type) && !/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name)) { toast(f.name + ' is not a video'); continue; }
+    toast('Adding ' + f.name + '\u2026');
+    const id = 'vid:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    try { await idbPut(id, { id, name: f.name.replace(/\.[^.]+$/, ''), ext: (f.name.match(/\.[^.]+$/) || ['.mp4'])[0], type: f.type || 'video/mp4', size: f.size, added: Date.now(), blob: f }); ok++; }
+    catch (e) { toast('Not enough space on this phone for ' + f.name); }
+  }
+  if (ok) { toast(ok === 1 ? 'Video added' : ok + ' videos added'); hap(20); }
+  fillLib();
+}
+async function videoById(id) { return (await idbAll('vid:')).find(v => v.id === id); }
+
+// ------------------------------------------------------------ settings view (v3.2 – simple sections)
+const setOpen = new Set(store.get('setOpen', ['adhan']));
+const sec = (k, icn, title, sub, body) => `<details class="set" data-sec="${k}"${setOpen.has(k) ? ' open' : ''}><summary><span class="sic">${ic(icn, 20)}</span><span class="stx"><b>${title}</b><em>${sub}</em></span><span class="chev">${ic('chev', 18)}</span></summary><div class="sbody">${body}</div></details>`;
 V.loc = () => {
   const st = NATIVE ? (() => { try { return JSON.parse(NATIVE.status()); } catch (e) { return {}; } })() : null;
-  const ch = soundChoice();
-  return head('Settings', 'Sakinah ' + APP_VERSION + (NATIVE ? ' \u00b7 Android app ' + (() => { try { return NATIVE.version(); } catch (e) { return ''; } })() : '')) + `
-  <section class="card"><label class="lbl" for="uname">Your name</label><input id="uname" value="${esc(S.name || '')}" placeholder="Shown at the top of the app" autocomplete="given-name"></section>
-  <h3 class="sh">Location</h3>
-  <section class="card"><button class="btn wide" id="gps">${ic('gps', 18)} Use my current location (GPS)</button><p class="muted" id="gpsmsg">${S.loc ? `Current: ${esc(S.loc.name)} (${S.loc.lat.toFixed(3)}, ${S.loc.lng.toFixed(3)})` : 'No location set yet.'}</p>
-    <label class="sw"><input type="checkbox" id="autoloc" ${S.autoLoc ? 'checked' : ''}><span></span>Update automatically from GPS each time I open Sakinah</label>
-    <label class="lbl" for="cs">Or choose a city</label><input id="cs" type="search" placeholder="Search city or country" value="${esc(citySearch)}" autocomplete="off"><div class="cities" id="cities"></div>
-    <p class="lbl">Or enter coordinates</p><div class="two"><input id="lat" inputmode="decimal" placeholder="Latitude e.g. 9.08" value="${S.loc ? S.loc.lat : ''}"><input id="lng" inputmode="decimal" placeholder="Longitude e.g. 7.40" value="${S.loc ? S.loc.lng : ''}"></div>
-    <button class="btn wide ghost" id="setll">Save coordinates</button></section>
-  <h3 class="sh">Adhan</h3>
-  <section class="card"><label class="sw"><input type="checkbox" id="adon" ${S.adhan.on ? 'checked' : ''}><span></span>Play the adhan at each prayer time</label>
-    <div class="chips wrap">${PR.filter(p => p[0] !== 'sunrise').map(([k, n]) => `<button class="chip${S.adhan.prayers[k] ? ' on' : ''}" data-adp="${k}" aria-pressed="${!!S.adhan.prayers[k]}">${n}</button>`).join('')}</div>
-    <label class="lbl" for="adsnd">Sound</label><select id="adsnd">
-      <option value="auto"${S.adhan.sound === 'auto' ? ' selected' : ''}>Automatic (${adhanAvail ? 'Makkah adhan' : 'gentle chime'})</option>
-      <option value="madinah"${S.adhan.sound === 'madinah' ? ' selected' : ''}${adhanAvail ? '' : ' disabled'}>Makkah adhan${adhanAvail ? '' : ' (not added yet)'}</option>
-      <option value="custom"${S.adhan.sound === 'custom' ? ' selected' : ''}>My own adhan file</option>
-      <option value="chime"${S.adhan.sound === 'chime' ? ' selected' : ''}>Gentle chime</option></select>
-    ${S.adhan.sound === 'custom' ? `<label class="btn wide ghost filebtn">${ic('plus', 18)} Choose an audio file<input type="file" id="adfile" accept="audio/*"></label><p class="muted" id="adfmsg">The file stays on this phone.</p>` : ''}
-    <button class="btn wide ghost" id="adtest">${ic('bell', 18)} Test the adhan</button>
-    ${NATIVE ? `<p class="muted">Android plays the adhan as a notification even when Sakinah is closed${st.madinahAdhan ? ' (Makkah adhan built in)' : ''}. Notifications: <b>${st.notifications ? 'allowed' : 'blocked'}</b>${st.exact === false ? ' \u00b7 exact alarms: <b>off</b>' : ''}.</p>
-      ${!st.notifications ? `<button class="btn wide" data-native="notif">Allow notifications</button>` : ''}${st.exact === false ? `<button class="btn wide" data-native="exact">Allow exact alarms (on-time adhan)</button>` : ''}`
-      : IOS ? `<p class="muted">On iPhone the adhan plays while Sakinah is open. For alerts when it\u2019s closed, add prayer alerts to your calendar (refresh every two weeks):</p><a class="btn wide ghost" href="${S.loc ? prayersIcs(14) : '#'}">${ic('cal', 18)} Add next 14 days of prayer alerts</a>`
-      : `<p class="muted">The adhan plays while this page is open.</p>`}</section>
-  <h3 class="sh">Fasting reminders</h3>
-  <section class="card"><label class="sw"><input type="checkbox" id="fron" ${S.fastRemind.on ? 'checked' : ''}><span></span>Remind me the evening before each fast, with a sound</label>
+  const ch = soundChoice(), chName = ch === 'custom' ? 'My own file' : ch === 'chime' ? 'Gentle chime' : SOUNDS[ch].name;
+  const sndRow = (k, name, sub) => `<div class="sndrow${ch === k ? ' on' : ''}"><button class="sndsel" data-snd="${k}" aria-pressed="${ch === k}"><span class="radio"></span><span><b>${name}</b>${sub ? `<em>${sub}</em>` : ''}</span></button>${k === 'custom' && ch !== 'custom' ? '' : `<button class="ib play1${playing === k ? ' playing' : ''}" data-play="${k}" aria-label="Preview ${name}"><span class="pi">${ic(playing === k ? 'stop' : 'play', 18)}</span></button>`}</div>`;
+  return head('Settings', 'Tap a section to open it') + `
+  ${sec('me', 'pin', 'You and your location', `${esc(S.name || 'No name')} \u00b7 ${S.loc ? esc(S.loc.name) : 'no location'}`, `
+    <label class="lbl" for="uname">Your name</label><input id="uname" value="${esc(S.name || '')}" placeholder="Shown at the top of the app" autocomplete="given-name">
+    <button class="btn wide" id="gps">${ic('gps', 18)} Use my current location</button><p class="muted" id="gpsmsg">${S.loc ? `Now: ${esc(S.loc.name)}` : 'No location set yet.'}</p>
+    <label class="sw"><input type="checkbox" id="autoloc" ${S.autoLoc ? 'checked' : ''}><span></span>Update my location each time I open Sakinah</label>
+    <label class="lbl" for="cs">Or search for a city</label><input id="cs" type="search" placeholder="City or country" value="${esc(citySearch)}" autocomplete="off"><div class="cities" id="cities"></div>
+    <details class="adv"><summary>Enter coordinates instead</summary><div class="two"><input id="lat" inputmode="decimal" placeholder="Latitude" value="${S.loc ? S.loc.lat : ''}"><input id="lng" inputmode="decimal" placeholder="Longitude" value="${S.loc ? S.loc.lng : ''}"></div><button class="btn wide ghost" id="setll">Save coordinates</button></details>`)}
+  ${sec('adhan', 'bell', 'Adhan', S.adhan.on ? 'On \u00b7 ' + chName : 'Off', `
+    <label class="sw"><input type="checkbox" id="adon" ${S.adhan.on ? 'checked' : ''}><span></span>Play the adhan at prayer times</label>
+    <p class="lbl">Which prayers</p><div class="chips wrap">${PR.filter(p => p[0] !== 'sunrise').map(([k, n]) => `<button class="chip${S.adhan.prayers[k] ? ' on' : ''}" data-adp="${k}" aria-pressed="${!!S.adhan.prayers[k]}">${n}</button>`).join('')}</div>
+    <p class="lbl">Choose the voice (tap \u25B6 to listen)</p>
+    ${sndRow('makkah', 'Makkah adhan', '')}${sndRow('mishary', 'Mishary Alafasy', '')}${sndRow('chime', 'Gentle chime', 'Short and quiet')}${sndRow('custom', 'My own adhan file', 'From this phone')}
+    ${ch === 'custom' ? `<label class="btn wide ghost filebtn">${ic('upload', 18)} Choose an audio file<input type="file" id="adfile" accept="audio/*"></label><p class="muted" id="adfmsg">The file stays on this phone.${NATIVE ? ' When Sakinah is closed, Android uses the Makkah adhan.' : ''}</p>` : ''}
+    <button class="btn wide ghost" id="adtest">${ic('bell', 18)} Test the prayer alert</button>
+    ${NATIVE ? `<p class="muted">The adhan plays even when Sakinah is closed. Notifications: <b>${st.notifications ? 'allowed' : 'blocked'}</b>${st.exact === false ? ' \u00b7 on-time alarms: <b>off</b>' : ''}.</p>
+      ${!st.notifications ? `<button class="btn wide" data-native="notif">Allow notifications</button>` : ''}${st.exact === false ? `<button class="btn wide" data-native="exact">Allow on-time alarms</button>` : ''}`
+      : IOS ? `<p class="muted">On iPhone the adhan plays while Sakinah is open. To be alerted when it is closed, add prayer alerts to your Calendar (do this again every two weeks):</p><a class="btn wide ghost" href="${S.loc ? prayersIcs(14) : '#'}">${ic('cal', 18)} Add 14 days of prayer alerts</a>`
+      : `<p class="muted">The adhan plays while this page is open.</p>`}`)}
+  ${sec('fast', 'moon', 'Fasting reminders', S.fastRemind.on ? `On \u00b7 ${S.fastRemind.hour}:00 the evening before` : 'Off', `
+    <label class="sw"><input type="checkbox" id="fron" ${S.fastRemind.on ? 'checked' : ''}><span></span>Remind me the evening before a fast</label>
     <label class="lbl" for="frtime">Reminder time</label><select id="frtime">${[19, 20, 21, 22, 23].map(h => `<option value="${h}"${S.fastRemind.hour === h ? ' selected' : ''}>${h}:00</option>`).join('')}</select>
-    <p class="muted">Covers Ramadan, Monday & Thursday, the White Days (13th\u201315th), \u2018Arafah, Tasu\u2018a & \u2018Ashura, the first days of Dhul Hijjah and the start of the six days of Shawwal. Eid and Tashriq days are skipped.</p>
-    <button class="btn wide ghost" id="frtest">${ic('moon', 18)} Test the fasting reminder</button>
-    ${IOS ? `<a class="btn wide ghost" href="${S.loc ? evesIcs() : '#'}">${ic('cal', 18)} Add the next 60 days of fasting reminders to iPhone Calendar</a>` : ''}</section>
-  <h3 class="sh">FadClaude</h3>
-  <section class="card"><p class="muted">FadClaude answers Islamic questions using Claude by Anthropic. ${CONFIG.proxy ? 'This app is already connected to a shared FadClaude server.' : 'Add your own Anthropic API key (from console.anthropic.com) to turn it on.'} The key is saved only on this phone and sent only to Anthropic.</p>
+    <p class="muted">Ramadan, Monday & Thursday, White Days, \u2018Arafah, \u2018Ashura and Shawwal. At Maghrib on fasting days, the du\u2019a for breaking the fast plays.</p>
+    <div class="two">${playBtn('iftar', 'Iftar du\u2019a')}<button class="btn ghost" id="frtest">${ic('moon', 18)} Test</button></div>
+    ${IOS ? `<a class="btn wide ghost" href="${S.loc ? evesIcs() : '#'}">${ic('cal', 18)} Add 60 days of fasting reminders to Calendar</a>` : ''}`)}
+  ${sec('ai', 'spark', 'FadClaude', CONFIG.proxy || S.ai.key ? 'On' : 'Needs a key to answer questions', `
+    <p class="muted">FadClaude answers Islamic questions with Qur\u2019an and Hadith references, using Claude by Anthropic. ${CONFIG.proxy ? 'This app is already connected.' : 'Paste your Anthropic API key (from console.anthropic.com) to turn it on. Searching the du\u2019a book works without a key.'}</p>
     <label class="lbl" for="aikey">Anthropic API key</label><div class="two"><input id="aikey" type="password" autocomplete="off" placeholder="${S.ai.key ? '\u2022\u2022\u2022\u2022 saved' : 'sk-ant-\u2026'}"><button class="btn" id="aisave">Save</button></div>
-    ${S.ai.key ? `<button class="btn wide ghost" id="aidel">Remove saved key</button>` : ''}
-    <p class="muted">Set a monthly spending limit in the Anthropic console so a lost phone can\u2019t run up costs.</p></section>
-  <h3 class="sh">Prayer calculation</h3>
-  <section class="card"><label class="lbl" for="meth">Method</label><select id="meth">${Object.entries(METHODS).map(([k, m]) => `<option value="${k}"${S.method === k ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>
+    ${S.ai.key ? `<button class="btn wide ghost" id="aidel">Remove saved key</button>` : ''}<p class="muted">The key stays on this phone. Set a monthly spending limit in the Anthropic console.</p>`)}
+  ${sec('calc', 'clock', 'Prayer time calculation', esc(METHODS[S.method].name.split('(')[0].trim()) + (S.asr === 2 ? ' \u00b7 Hanafi Asr' : ''), `
+    <label class="lbl" for="meth">Method</label><select id="meth">${Object.entries(METHODS).map(([k, m]) => `<option value="${k}"${S.method === k ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>
     <label class="lbl" for="asrm">Asr time</label><select id="asrm"><option value="1"${S.asr !== 2 ? ' selected' : ''}>Standard (Shafi\u2018i, Maliki, Hanbali)</option><option value="2"${S.asr === 2 ? ' selected' : ''}>Hanafi</option></select>
-    <p class="lbl">Minute adjustments</p>
+    <p class="lbl">Adjust by minutes</p>
     <div class="offs">${PR.map(([k, n]) => `<div><span>${n}</span><button class="ib sm" data-off="${k}" data-v="-1" aria-label="${n} minus one minute">${ic('minus', 16)}</button><b>${(S.off[k] > 0 ? '+' : '') + (S.off[k] || 0)}</b><button class="ib sm" data-off="${k}" data-v="1" aria-label="${n} plus one minute">${ic('plus', 16)}</button></div>`).join('')}</div>
-    <p class="lbl">Hijri date adjustment</p><div class="offs one"><div><span>${hText(hijri(todayYMD()))}</span><button class="ib sm" data-hadj="-1" aria-label="Hijri minus one day">${ic('minus', 16)}</button><b>${(S.hadj > 0 ? '+' : '') + S.hadj}</b><button class="ib sm" data-hadj="1" aria-label="Hijri plus one day">${ic('plus', 16)}</button></div></div></section>
-  <h3 class="sh">App</h3>
-  <section class="card"><label class="sw"><input type="checkbox" id="haptic" ${S.haptic ? 'checked' : ''}><span></span>Vibrate lightly when I tap</label>
-    <button class="btn wide ghost" id="upd">${ic('reset', 18)} Check for updates</button><p class="muted" id="updmsg">Sakinah updates itself whenever you open it online.</p></section>
-  <p class="meta credit">Sakinah \u00b7 Du\u2019a & Salah \u00b7 version ${APP_VERSION}<br><b>Created and designed by Fadhal Abdullahi</b></p>`;
+    <p class="lbl">Hijri date</p><div class="offs one"><div><span>${hText(hijri(todayYMD()))}</span><button class="ib sm" data-hadj="-1" aria-label="Hijri minus one day">${ic('minus', 16)}</button><b>${(S.hadj > 0 ? '+' : '') + S.hadj}</b><button class="ib sm" data-hadj="1" aria-label="Hijri plus one day">${ic('plus', 16)}</button></div></div>`)}
+  ${sec('app', 'gear', 'App and updates', 'Version ' + APP_VERSION, `
+    <label class="sw"><input type="checkbox" id="haptic" ${S.haptic ? 'checked' : ''}><span></span>Vibrate lightly when I tap</label>
+    <button class="btn wide ghost" id="upd">${ic('reset', 18)} Check for updates</button><p class="muted" id="updmsg">Sakinah updates itself whenever you open it with internet.</p>`)}
+  <p class="meta credit">Sakinah \u00b7 Du\u2019a & Salah \u00b7 version ${APP_VERSION}${NATIVE ? ' \u00b7 Android ' + (() => { try { return NATIVE.version(); } catch (e) { return ''; } })() : ''}<br><b>Created and designed by Fadhal Abdullahi</b></p>`;
 };
 
 // ------------------------------------------------------------ updates: service worker + version gate
@@ -1015,6 +1177,8 @@ function after(v) {
   if (v === 'loc') renderCities();
   if (v === 'qibla') startCompass(); else stopCompass();
   if (v === 'dua') bindDua();
+  if (v === 'lib') fillLib();
+  if (v === 'loc') app.querySelectorAll('details.set').forEach(d => d.addEventListener('toggle', () => { d.open ? setOpen.add(d.dataset.sec) : setOpen.delete(d.dataset.sec); store.set('setOpen', [...setOpen]); }));
   if (v === 'search') { const f = $('#sform'); f.addEventListener('submit', ev => { ev.preventDefault(); runSearch($('#sq').value); }); }
   if (['home', 'loc', 'prayer'].includes(v)) scheduleNative();
 }
@@ -1024,6 +1188,7 @@ function renderCities() {
   box.innerHTML = list.map(c => `<button class="city${S.loc && c[0] === S.loc.name ? ' on' : ''}" data-city="${esc(c[0])}"><b>${esc(c[0])}</b><span>${COUNTRY[c[1]]}</span></button>`).join('') || '<p class="muted">No match. Use GPS or coordinates.</p>';
 }
 function bindDua() {
+  app.querySelectorAll('.d .tr').forEach(t => { if (/dhahaba/i.test(t.textContent) && !t.parentNode.querySelector('[data-play]')) t.parentNode.insertAdjacentHTML('beforeend', playBtn('iftar', 'Listen'+'', 'ghost sm')); });
   app.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
     if (!d.open) return;
     const sel = d.classList.contains('part') ? 'details.part[open]' : 'details.sec[open]';
@@ -1050,15 +1215,20 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-go]'); if (!t) return;
   const D = t.dataset;
   if (D.go || t.classList.contains('tile') || t.classList.contains('chip')) hap(6);
-  if (t.id === 'alstop') { stopAudio(); $('#alert').className = 'alert'; return; }
+  if (t.id === 'alstop') { const f = afterAdhan; afterAdhan = null; stopAudio(); $('#alert').className = 'alert'; if (f) f(); return; }
+  if (D.play) { togglePlay(D.play); return; }
+  if (D.snd) { S.adhan.sound = D.snd; save(); scheduleNative(); if (D.snd !== 'custom') togglePlay(D.snd); show('loc', false); return; }
+  if (D.dl) { downloadFile(D.dl, D.name, D.mime); return; }
+  if (D.vdl) { videoById(D.vdl).then(v => v && downloadFile(v.blob, v.name + v.ext, v.type)); return; }
+  if (D.vdel) { videoById(D.vdel).then(v => { if (v && confirm('Delete \u201c' + v.name + '\u201d from Sakinah? The copy in your phone\u2019s gallery or Downloads is not affected.')) idbDel(v.id).then(() => { toast('Video deleted'); fillLib(); }); }); return; }
   if (D.adm) { adMode = D.adm; show('adhkar', false); return; }
   if (D.adc) { adCount(D.adc); return; }
   if (t.id === 'adreset') { store.set(adKey(), {}); show('adhkar', false); return; }
   if (D.ask) { $('#sq').value = D.ask; runSearch(D.ask); return; }
   if (D.pray) { const p = store.get(prayedKey(), {}); p[D.pray] = !p[D.pray]; store.set(prayedKey(), p); hap(p[D.pray] ? 25 : 8); if (p[D.pray]) tick(false); show(view, false); return; }
   if (D.adp) { S.adhan.prayers[D.adp] = !S.adhan.prayers[D.adp]; save(); show('loc', false); return; }
-  if (t.id === 'adtest') { if (NATIVE) { try { NATIVE.test('adhan'); } catch (x) {} } playAdhan('adhan'); alertOverlay('adhan', 'Adhan test', 'This is how the adhan will sound at prayer time.', 'اللَّهُ أَكْبَرُ'); return; }
-  if (t.id === 'frtest') { if (NATIVE) { try { NATIVE.test('fast'); } catch (x) {} } playAdhan('fast'); alertOverlay('fast', 'Tomorrow is a fasting day', 'Monday fast. Make your intention tonight and eat suhur before Fajr.', 'نَوَيْتُ الصِّيَام'); return; }
+  if (t.id === 'adtest') { if (NATIVE) { try { NATIVE.testSound ? NATIVE.testSound('adhan', soundChoice()) : NATIVE.test('adhan'); } catch (x) {} } else playAdhan('adhan'); alertOverlay('adhan', 'Adhan test', 'This is how the adhan will sound at prayer time.', 'اللَّهُ أَكْبَرُ'); return; }
+  if (t.id === 'frtest') { if (NATIVE) { try { NATIVE.test('fast'); } catch (x) {} } else playAdhan('fast'); alertOverlay('fast', 'Tomorrow is a fasting day', 'Monday fast. Make your intention tonight and eat suhur before Fajr.', 'نَوَيْتُ الصِّيَام'); return; }
   if (t.id === 'aisave') { const k = $('#aikey').value.trim(); if (!/^sk-ant-/.test(k)) { toast('That doesn\u2019t look like an Anthropic key (it starts with sk-ant-)'); return; } S.ai.key = k; save(); toast('FadClaude is on'); show('loc', false); return; }
   if (t.id === 'aidel') { S.ai.key = ''; save(); toast('Key removed'); show('loc', false); return; }
   if (t.id === 'upd') { checkVersion(true); return; }
@@ -1117,7 +1287,7 @@ document.addEventListener('change', e => {
   if (id === 'remind') { S.remind = e.target.checked; save(); }
   if (id === 'autoloc') { S.autoLoc = e.target.checked; save(); if (S.autoLoc) locate(false); }
   if (id === 'adon') { S.adhan.on = e.target.checked; save(); scheduleNative(); }
-  if (id === 'adsnd') { S.adhan.sound = e.target.value; save(); show('loc', false); }
+  if (id === 'vidup') { addVideos([...e.target.files]); e.target.value = ''; }
   if (id === 'adfile') { const f = e.target.files[0]; if (f) idbPut('adhan', f).then(() => { $('#adfmsg').textContent = 'Saved: ' + f.name; toast('Adhan sound saved'); }).catch(() => toast('Could not save that file')); }
   if (id === 'fron') { S.fastRemind.on = e.target.checked; save(); scheduleNative(); }
   if (id === 'frtime') { S.fastRemind.hour = +e.target.value; save(); scheduleNative(); }

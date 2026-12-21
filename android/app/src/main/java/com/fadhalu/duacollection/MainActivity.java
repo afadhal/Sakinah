@@ -6,7 +6,12 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.content.ClipData;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.webkit.GeolocationPermissions;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -25,6 +30,11 @@ public class MainActivity extends Activity {
     static final String HOME = "https://afadhal.github.io/Sakinah/";
     static final String OFFLINE = "file:///android_asset/index.html";
     private WebView web;
+    private FrameLayout root;
+    private View fullView;
+    private WebChromeClient.CustomViewCallback fullCb;
+    private ValueCallback<Uri[]> fileCb;
+    private static final int PICK = 7;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -45,6 +55,37 @@ public class MainActivity extends Activity {
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
                 cb.invoke(origin, true, false);
             }
+
+            /** Lets <input type="file"> open the phone's picker (videos, audio). */
+            @Override
+            public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try {
+                    Intent i = p.createIntent();
+                    if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    startActivityForResult(Intent.createChooser(i, "Choose"), PICK);
+                } catch (Exception e) { fileCb = null; return false; }
+                return true;
+            }
+
+            /** Full-screen video. */
+            @Override
+            public void onShowCustomView(View v, CustomViewCallback cb) {
+                if (fullView != null) { cb.onCustomViewHidden(); return; }
+                fullView = v; fullCb = cb;
+                root.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                web.setVisibility(View.GONE);
+            }
+
+            @Override
+            public void onHideCustomView() {
+                if (fullView == null) return;
+                root.removeView(fullView); fullView = null;
+                web.setVisibility(View.VISIBLE);
+                if (fullCb != null) fullCb.onCustomViewHidden();
+                fullCb = null;
+            }
         });
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -61,7 +102,9 @@ public class MainActivity extends Activity {
         });
         if (state != null) web.restoreState(state);
         else web.loadUrl(HOME);
-        setContentView(web);
+        root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
         askPermissions();
     }
 
@@ -86,15 +129,40 @@ public class MainActivity extends Activity {
         if (!want.isEmpty()) requestPermissions(want.toArray(new String[0]), 1);
     }
 
+    private void onHideCustomViewCompat() {
+        if (fullView == null) return;
+        root.removeView(fullView); fullView = null;
+        web.setVisibility(View.VISIBLE);
+        if (fullCb != null) fullCb.onCustomViewHidden();
+        fullCb = null;
+    }
+
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         web.saveState(out);
     }
 
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != PICK || fileCb == null) return;
+        Uri[] out = null;
+        if (res == RESULT_OK && data != null) {
+            ClipData cd = data.getClipData();
+            if (cd != null && cd.getItemCount() > 0) {
+                out = new Uri[cd.getItemCount()];
+                for (int k = 0; k < out.length; k++) out[k] = cd.getItemAt(k).getUri();
+            } else if (data.getData() != null) out = new Uri[]{data.getData()};
+        }
+        fileCb.onReceiveValue(out);
+        fileCb = null;
+    }
+
     @SuppressWarnings("deprecation")
     @Override
     public void onBackPressed() {
+        if (fullView != null) { onHideCustomViewCompat(); return; }
         if (web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }

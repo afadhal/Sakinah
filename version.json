@@ -1,6 +1,6 @@
 {
-  "version": "3.1",
+  "version": "3.2",
   "minWeb": "3.0",
-  "native": { "latest": "3.1", "min": "3.0", "apk": "downloads/Sakinah.apk" },
-  "notes": "Makkah adhan added for prayer-time alerts"
+  "native": { "latest": "3.2", "min": "3.0", "apk": "downloads/Sakinah.apk" },
+  "notes": "Library page (upload, watch and save videos), Mishary Alafasy adhan, iftar du'a audio, simpler settings"
 }
