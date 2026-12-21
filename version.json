@@ -1,0 +1,6 @@
+{
+  "version": "3.0",
+  "minWeb": "3.0",
+  "native": { "latest": "3.0", "min": "3.0", "apk": "downloads/Sakinah.apk" },
+  "notes": "FadClaude search, morning and evening adhkar, adhan and fasting-day alerts, and automatic updates"
+}
