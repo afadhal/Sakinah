@@ -267,6 +267,9 @@ details.adv{margin-top:10px}details.adv>summary{cursor:pointer;color:var(--or);f
 .play1{margin-right:8px}
 .altr{font-style:italic;font-weight:600;margin:4px 0 12px!important}.alc .playb{margin-bottom:10px}
 .two .btn{gap:6px}
+.rem.newv{background:linear-gradient(135deg,#1f6b5c,#17504a);border-color:#2fae74}.rem.newv .ri{background:#2fae74;color:#fff}
+.tile{position:relative}.badge{position:absolute;top:8px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e5484d;color:#fff;font-style:normal;font-size:12.5px;font-weight:700;display:grid;place-items:center;animation:pop .4s}
+.newtag{display:inline-block;background:#e5484d;color:#fff;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:99px;vertical-align:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
 </style></head><body>
 <div class="wm" aria-hidden="true"></div>
@@ -514,11 +517,12 @@ V.home = () => {
     <p class="cd" data-count="${np.at}">in ${dur(np.at - Date.now())}</p></div>
     <div class="hr"><p class="ar">${PR.find(p => p[0] === np.key)[2]}</p><span class="btn dark">All times</span></div>
   </section>
+  ${(() => { const n = newMedia(); return n.length ? `<section class="rem newv" data-go="lib"><span class="ri">${ic('film', 24)}</span><div><b>${n.length === 1 ? 'New video: ' + esc(n[0].title) : n.length + ' new videos'}</b><p>Tap to watch in the Library</p></div></section>` : ''; })()}
   ${rem.map(r => `<section class="rem ${r.cls}" data-go="fast"><span class="ri">${ic(r.icon, 24)}</span><div><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div></section>`).join('')}
   <button class="search-bar" data-go="search">${ic('search', 20)}<span>Ask FadClaude or search du\u2019as\u2026</span></button>
   <section class="tiles">
     ${[['adhkar', 'sunrise', 'Adhkar'], ['dua', 'book', 'Du\u2019a Book'], ['prayer', 'clock', 'Prayer'], ['qibla', 'compass', 'Qibla'], ['fast', 'moon', 'Fasting'], ['cal', 'cal', 'Calendar'], ['tasbih', 'beads', 'Tasbih'], ['search', 'spark', 'FadClaude'], ['lib', 'film', 'Library']]
-      .map(([g, i, n]) => `<button class="tile" data-go="${g}"><span>${ic(i, 26)}</span>${n}</button>`).join('')}
+      .map(([g, i, n]) => `<button class="tile" data-go="${g}"><span>${ic(i, 26)}</span>${n}${g === 'lib' && newMedia().length ? `<i class="badge">${newMedia().length}</i>` : ''}</button>`).join('')}
   </section>
   <section class="times">
     <button class="loc" data-go="loc">${ic('pin', 16)} ${esc(S.loc.name)}${S.loc.country && COUNTRY[S.loc.country] ? ', ' + COUNTRY[S.loc.country] : ''} \u25BE</button>
@@ -731,7 +735,7 @@ V.setup = () => `
 V.dua = () => head('Du\u2019a Book', 'Tap a part, then a section') + document.getElementById('duabook').innerHTML;
 
 // ============================================================ v3 additions: adhkar, FadClaude search, adhan, reminders, updates
-const APP_VERSION = '3.2';
+const APP_VERSION = '3.3';
 const ADHKAR = JSON.parse(document.getElementById('adhkar-data').textContent);
 const vibOn = () => S.haptic !== false;
 const hap = ms => { if (vibOn()) try { navigator.vibrate && navigator.vibrate(ms || 8); } catch (e) {} };
@@ -1010,9 +1014,17 @@ const BUILTIN = [
   { k: 'iftar', title: 'Du\u2019a for breaking the fast', sub: 'Plays at Maghrib on fasting days', src: IFTAR_SRC, file: 'Iftar dua.mp3' },
 ];
 let SHARED = store.get('sharedMedia', []);
+const newMedia = () => { const seen = store.get('seenMedia', null); return seen === null ? [] : SHARED.filter(x => !seen.includes(x.file)); };
+let justNew = new Set();
 async function loadShared() {
   try { const base = location.protocol === 'file:' ? 'https://afadhal.github.io/Sakinah/' : ''; const j = await (await fetch(base + 'media.json?t=' + Date.now(), { cache: 'no-store' })).json();
-    SHARED = (j.items || []).map(x => ({ ...x, url: base + x.file })); store.set('sharedMedia', SHARED); if (view === 'lib') fillShared(); } catch (e) {}
+    const before = newMedia().length;
+    SHARED = (j.items || []).map(x => ({ ...x, url: base + x.file })).sort((p, q) => (q.added || 0) - (p.added || 0)); store.set('sharedMedia', SHARED);
+    if (store.get('seenMedia', null) === null) store.set('seenMedia', SHARED.map(x => x.file)); // first run: nothing is "new"
+    const fresh = newMedia();
+    if (view === 'lib') fillShared();
+    else if (fresh.length !== before) { if (view === 'home') show('home', false); if (fresh.length > before) toast(fresh.length === 1 ? 'New in the Library: ' + fresh[0].title : fresh.length + ' new videos in the Library'); }
+  } catch (e) {}
 }
 async function idbAll(prefix) {
   const db = await idb(); return new Promise(res => { const out = [], req = db.transaction('files').objectStore('files').openCursor(IDBKeyRange.bound(prefix, prefix + '\uffff'));
@@ -1032,7 +1044,7 @@ V.lib = () => head('Library', 'Listen, watch, upload and save to your phone') + 
 function fillShared() {
   const el = $('#shared'); if (!el) return;
   el.innerHTML = SHARED.length ? `<h3 class="sh">Shared videos & audio</h3>` + SHARED.map(m => m.type === 'video'
-    ? `<section class="media vid"><video controls playsinline preload="none" src="${esc(m.url)}"></video><div class="mrow"><div class="mtx"><b>${esc(m.title)}</b><p>${m.size ? fmtSize(m.size) : ''}</p></div><button class="btn ghost" data-dl="${esc(m.url)}" data-name="${esc(m.name || m.title)}" data-mime="${esc(m.mime || '')}">${ic('download', 18)}<span>Save</span></button></div></section>`
+    ? `<section class="media vid"><video controls playsinline preload="metadata" src="${esc(m.url)}#t=0.1"></video><div class="mrow"><div class="mtx"><b>${justNew.has(m.file) ? '<span class="newtag">New</span> ' : ''}${esc(m.title)}</b><p>${m.size ? fmtSize(m.size) : ''}</p></div><button class="btn ghost" data-dl="${esc(m.url)}" data-name="${esc(m.name || m.title)}" data-mime="${esc(m.mime || '')}">${ic('download', 18)}<span>Save</span></button></div></section>`
     : `<section class="media"><span class="mic">${ic('bell', 22)}</span><div class="mtx"><b>${esc(m.title)}</b><p>${m.size ? fmtSize(m.size) : ''}</p></div><div class="mbt">${playBtn('url:' + m.url, 'Play')}<button class="btn ghost" data-dl="${esc(m.url)}" data-name="${esc(m.name || m.title)}" data-mime="${esc(m.mime || '')}">${ic('download', 18)}<span>Save</span></button></div></section>`).join('') : '';
 }
 async function fillLib() {
@@ -1177,7 +1189,7 @@ function after(v) {
   if (v === 'loc') renderCities();
   if (v === 'qibla') startCompass(); else stopCompass();
   if (v === 'dua') bindDua();
-  if (v === 'lib') fillLib();
+  if (v === 'lib') { justNew = new Set(newMedia().map(x => x.file)); store.set('seenMedia', SHARED.map(x => x.file)); fillLib(); }
   if (v === 'loc') app.querySelectorAll('details.set').forEach(d => d.addEventListener('toggle', () => { d.open ? setOpen.add(d.dataset.sec) : setOpen.delete(d.dataset.sec); store.set('setOpen', [...setOpen]); }));
   if (v === 'search') { const f = $('#sform'); f.addEventListener('submit', ev => { ev.preventDefault(); runSearch($('#sq').value); }); }
   if (['home', 'loc', 'prayer'].includes(v)) scheduleNative();
@@ -1308,6 +1320,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) retur
 history.replaceState({ v: 'home' }, '');
 show('home', false);
 if (S.autoLoc || !S.loc) locate(true);
+loadShared(); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadShared(); }); setInterval(loadShared, 15 * 60000);
 registerSW(); loadConfig(); probeAdhan(); setTimeout(() => checkVersion(false), 1500); scheduleNative();
 setInterval(checkAlarms, 15000); setTimeout(checkAlarms, 2000);
 window.__sk = { prayerTimes, hijri, dayInfo, timesFor, S, qibla, METHODS };
