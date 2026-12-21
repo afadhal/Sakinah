@@ -738,7 +738,7 @@ V.setup = () => `
 V.dua = () => head('Du\u2019a Book', 'Tap a part, then a section') + document.getElementById('duabook').innerHTML;
 
 // ============================================================ v3 additions: adhkar, FadClaude search, adhan, reminders, updates
-const APP_VERSION = '3.6';
+const APP_VERSION = '3.7';
 const ADHKAR = JSON.parse(document.getElementById('adhkar-data').textContent);
 const vibOn = () => S.haptic !== false;
 const hap = ms => { if (vibOn()) try { navigator.vibrate && navigator.vibrate(ms || 8); } catch (e) {} };

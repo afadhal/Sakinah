@@ -1,12 +1,16 @@
 // Sakinah service worker v3 – network first for the app page so every phone gets updates the moment
 // it is online; cached copy when offline. Change VERSION on each release.
-const VERSION = 'sakinah-v3.6';
+const VERSION = 'sakinah-v3.7';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(async c => { await c.addAll(CORE); for (const f of ['./adhan.mp3', './adhan-mishary.mp3', './iftar-dua.mp3']) { try { await c.add(f); } catch (err) {} } }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  // Remove old copies, take over, then reload any open Sakinah window so nobody stays on an old version.
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    .then(() => self.clients.claim())
+    .then(() => self.clients.matchAll({ type: 'window' }))
+    .then(cs => Promise.all(cs.map(c => c.navigate(c.url).catch(() => {})))));
 });
 const fresh = /(\/|index\.html|version\.json|config\.json|media\.json)$/;
 function networkFirst(req) {

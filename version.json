@@ -1,10 +1,10 @@
 {
-  "version": "3.6",
+  "version": "3.7",
   "minWeb": "3.0",
   "native": {
     "latest": "3.2",
     "min": "3.0",
     "apk": "downloads/Sakinah.apk"
   },
-  "notes": "Admin-only uploads; users watch and save"
+  "notes": "Phones on an old copy now refresh to the latest automatically"
 }
